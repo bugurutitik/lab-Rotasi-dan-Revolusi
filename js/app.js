@@ -116,6 +116,7 @@ const App = (() => {
     root.setAttribute('aria-hidden', 'false');
 
     root.querySelector('#misiBack').addEventListener('click', () => {
+      Narasi.stop();   /* Revisi 20: narasi berhenti saat pindah halaman */
       Panels.closeModal();
       Hub.flyHome();
     });
@@ -196,6 +197,19 @@ const App = (() => {
     AudioSys.play('victory');
     Journal.log(id, 'MISI SELESAI', 'Semua penyelidikan selesai & soal terjawab');
 
+    /* Revisi 20: status selesai & lencana stasiun disimpan SEGERA —
+       bila siswa sempat keluar manual saat spanduk tampil, progres
+       tetap aman dan tidak muncul konfirmasi "misi belum selesai". */
+    prog[id].done = true;
+    Store.saveProgress(prog);
+    Hub.setStationDone(id);
+    const all = prog.s1.done && prog.s2.done && prog.s3.done;
+    if (all) {
+      Hub.setShipUnlocked(true);
+      AudioSys.play('star');
+      Journal.log('ship', 'Kapal Induk Refleksi terbuka');
+    }
+
     /* spanduk kemenangan */
     const v = document.getElementById('victory');
     v.innerHTML = `
@@ -208,28 +222,27 @@ const App = (() => {
         </div>
       </div>`;
     v.classList.add('show');
-    Narasi.play('p31_victory');   /* Revisi 19: narasi kemenangan stasiun */
 
-    /* lencana hijau di gerbang + terbang pulang otomatis */
-    victoryT = setTimeout(() => {
-      const prog2 = Store.getProgress();
-      prog2[id].done = true;
-      Store.saveProgress(prog2);
-      Hub.setStationDone(id);
-      exitStation(true);
-
-      const all = prog2.s1.done && prog2.s2.done && prog2.s3.done;
-      setTimeout(() => {
-        toast(all
-          ? 'Semua stasiun tuntas — Kapal Induk Refleksi terbuka!'
-          : 'Pilih stasiun penyelidikan berikutnya, Peneliti Muda!', 'ok');
-        if (all) {
-          Hub.setShipUnlocked(true);
-          AudioSys.play('star');
-          Journal.log('ship', 'Kapal Induk Refleksi terbuka');
-        }
-      }, 1600);
-    }, 2600);
+    /* Revisi 20: narasi kemenangan ("Misi selesai! Penyelidikanmu…") harus
+       SELESAI terlebih dahulu — baru otomatis kembali ke halaman ruang
+       angkasa. Spanduk minimal tampil 2,6 detik. */
+    const t0 = Date.now();
+    let victoryDone = false;
+    const finishVictory = () => {
+      if (victoryDone) return;
+      victoryDone = true;
+      const wait = Math.max(0, 2600 - (Date.now() - t0));
+      victoryT = setTimeout(() => {
+        exitStation(true);
+        setTimeout(() => {
+          toast(all
+            ? 'Semua stasiun tuntas — Kapal Induk Refleksi terbuka!'
+            : 'Pilih stasiun penyelidikan berikutnya, Peneliti Muda!', 'ok');
+        }, 1600);
+      }, wait);
+    };
+    Narasi.play('p31_victory', finishVictory);
+    setTimeout(finishVictory, 15000);   /* jaring pengaman bila audio macet */
   }
 
   /* =================== KAPAL INDUK =================== */
@@ -429,10 +442,8 @@ const App = (() => {
       audioBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       AudioSys.play('click');
     });
-    document.addEventListener('click', e => {
-      if (audioPop && !audioPop.hasAttribute('hidden') &&
-          !e.target.closest('.audio-wrap')) audioPop.setAttribute('hidden', '');
-    });
+    /* Revisi 20: popover suara HANYA ditutup lewat tombolnya sendiri
+       (klik di luar tidak lagi menutup popup). */
     /* Revisi 19: tombol narasi — nyala/matikan + putar ulang narasi terakhir */
     const btnNarasiToggle = document.getElementById('btnNarasi');
     if (btnNarasiToggle) btnNarasiToggle.addEventListener('click', () => {
@@ -532,23 +543,16 @@ const App = (() => {
       exitStation(false);
     });
 
-    /* tutup modal saat klik latar (kecuali misi/tujuan wajib pilih aksi) */
-    document.getElementById('modalRoot').addEventListener('click', e => {
-      if (e.target.id !== 'modalRoot') return;
-      const modal = e.currentTarget.querySelector('.modal');
-      if (modal && (modal.classList.contains('misi-modal'))) return; /* wajib pilih aksi */
-      Panels.closeModal();
-    });
+    /* Revisi 20: popup/modal HANYA ditutup lewat tombol X atau tombol
+       aksinya — klik di luar popup tidak lagi menutupnya. */
 
     window.addEventListener('resize', () => SceneMgr.onResize());
     window.addEventListener('keydown', e => {
       if (e.code === 'Escape') {
+        /* Revisi 20: Escape tidak lagi menutup popup (hanya tombol X);
+           tetap berfungsi untuk keluar dari stasiun. */
         const root = document.getElementById('modalRoot');
-        if (root.classList.contains('open')) {
-          const m = root.querySelector('.modal');
-          if (m && m.classList.contains('misi-modal')) return;
-          Panels.closeModal();
-        } else if (mode === 'station') exitStation(false);
+        if (!root.classList.contains('open') && mode === 'station') exitStation(false);
       }
     });
   }
@@ -575,7 +579,10 @@ const App = (() => {
     const root = document.getElementById('modalRoot');
     root.innerHTML = `
       <div class="modal small">
-        <h3>${iconSVG('help')} Panduan Singkat</h3>
+        <div class="modal-head">
+          <h3>${iconSVG('help')} Panduan Singkat</h3>
+          <button class="ic-btn" data-close>${iconSVG('x')}</button>
+        </div>
         <div class="help-grid">
           <div><b>Pilih stasiun:</b> Klik stasiun tujuan. Astronot akan berpindah otomatis.</div>
           <div><b>Pilih tujuan:</b> klik salah satu stasiun / kapal induk</div>
@@ -591,7 +598,11 @@ const App = (() => {
         </div>
       </div>`;
     root.classList.add('open');
-    root.querySelector('#helpOk').addEventListener('click', Panels.closeModal);
+    root.setAttribute('aria-hidden', 'false');
+    root.querySelector('[data-close]').addEventListener('click', () => { AudioSys.play('click'); Panels.closeModal(); });
+    root.querySelector('#helpOk').addEventListener('click', () => { AudioSys.play('click'); Panels.closeModal(); });
+    /* Revisi 20: narasi panduan singkat otomatis saat dibuka */
+    Narasi.play('p40_rotate');
   }
 
   /* =================== API =================== */

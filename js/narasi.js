@@ -28,7 +28,9 @@ const Narasi = (() => {
     cur = null;
   }
 
-  /* Putar narasi. cb dipanggil saat selesai (atau saat gagal). */
+  /* Putar narasi. cb dipanggil TEPAT SATU KALI saat selesai, gagal
+     memuat, atau gagal diputar (Revisi 20 — dipakai alur "jawaban
+     benar" & kemenangan stasiun yang menunggu narasi tuntas). */
   function play(key, cb) {
     const s = settings();
     lastKey = key;
@@ -37,9 +39,16 @@ const Narasi = (() => {
     const a = new Audio(DIR + key + '.mp3');
     a.volume = Math.max(0, Math.min(1, s.vol));
     cur = { audio: a, key };
-    a.onended = () => { if (cur && cur.audio === a) cur = null; if (cb) cb(); };
-    a.onerror = () => { if (cur && cur.audio === a) cur = null; if (cb) cb(); };
-    a.play().catch(() => { if (cur && cur.audio === a) cur = null; });
+    let selesai = false;
+    const done = () => {
+      if (selesai) return;
+      selesai = true;
+      if (cur && cur.audio === a) cur = null;
+      if (cb) cb();
+    };
+    a.onended = done;
+    a.onerror = done;
+    a.play().catch(done);
     return a;
   }
 

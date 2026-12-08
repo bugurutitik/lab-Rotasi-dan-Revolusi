@@ -125,10 +125,7 @@ const InvList = (() => {
         </button>
         <div class="inv-body" id="invbd_${stId}_${i}">
           <div class="inv-intro">
-            <div class="inv-intro-kicker">${iconSVG('target', 14)} SEBELUM MEMULAI</div>
-            <p class="inv-intro-desc">${it.ringkasan || 'Amati simulasi 3D dan lakukan percobaan untuk menemukan konsep penting.'}</p>
             <div class="inv-objective"><b>Tujuan misi</b><span>${it.tujuan || it.tanya}</span></div>
-            <button class="btn ghost narasi-btn narasi-mission" type="button" data-narasi="s${stId[1]}_m${i + 1}">${iconSVG('speaker', 15)}<span>Putar Narasi Misi</span></button>
             <button class="btn primary wide inv-start" type="button" data-start="${i}">${iconSVG('play', 15)} Mulai Eksperimen</button>
           </div>
           <div class="inv-activity">
@@ -206,6 +203,13 @@ const InvList = (() => {
           if (hj) hj.setAttribute('aria-expanded', 'false');
         });
         if (opts.onOpen) opts.onOpen(i);
+        /* Revisi 20: narasi pengantar misi diputar OTOMATIS saat kartu misi
+           dibuka — "Misi ... Klik Mulai Eksperimen untuk mengetahui
+           jawabannya!". Hanya untuk misi yang belum dimulai; kartu yang
+           sudah dikerjaki/selesai tidak diulang narasinya — narasi
+           sebelumnya dihentikan (berganti halaman). */
+        if (!st.ans[i] && !started.has(i)) Narasi.play('s' + stId[1] + '_m' + (i + 1));
+        else Narasi.stop();
       }
       if (on !== false) refreshStepLocks(i);
     }
@@ -365,13 +369,6 @@ const InvList = (() => {
 
     /* ---------- klik opsi jawaban (delegasi) ---------- */
     mount.addEventListener('click', e => {
-      /* Revisi 19: tombol "Putar Narasi Misi" pada pengantar misi */
-      const narBtn = e.target.closest('.narasi-mission');
-      if (narBtn && mount.contains(narBtn)) {
-        AudioSys.play('click');
-        Narasi.play(narBtn.dataset.narasi);
-        return;
-      }
       const startBtn = e.target.closest('.inv-start');
       if (startBtn && mount.contains(startBtn)) {
         const i = +startBtn.dataset.start;
@@ -383,8 +380,9 @@ const InvList = (() => {
         const card = el(`inv_${stId}_${i}`);
         if (card) card.classList.add('started');
         AudioSys.play('click');
-        /* Revisi 19: narasi pengantar misi (sX_mN) diputar saat misi dimulai */
-        Narasi.play('s' + stId[1] + '_m' + (i + 1));
+        /* Revisi 20: narasi pengantar sudah diputar saat kartu dibuka —
+           hentikan sisa narasinya saat eksperimen dimulai. */
+        Narasi.stop();
         if (opts.onStart) opts.onStart(i);
         if (opts.getFlags) update(opts.getFlags());
         refreshStepLocks(i);
@@ -450,7 +448,17 @@ const InvList = (() => {
 
           if (st.ans.every(Boolean)) allDoneFired = true;
           refreshLocks();          /* Revisi 13: buka kunci misi berikutnya */
-          showMissionComplete(i);
+          /* Revisi 20: jangan langsung menampilkan popup MISI SELESAI —
+             putar dulu narasi "Jawabanmu betul!", popup baru muncul
+             setelah narasinya selesai. */
+          let completeShown = false;
+          const showComplete = () => {
+            if (completeShown) return;
+            completeShown = true;
+            showMissionComplete(i);
+          };
+          Narasi.play('p32_benar', showComplete);
+          setTimeout(showComplete, 6000);   /* jaring pengaman bila audio gagal */
         }
       } else {
         btn.classList.add('shake');
@@ -557,7 +565,10 @@ const InvList = (() => {
           setOpen(i);
           AudioSys.play('star');
           Journal.log(stId, 'Eksperimen P' + (i + 1) + ' selesai', 'Semua langkah eksperimen dilakukan');
-          /* Revisi 15: toast "Eksperimen selesai — jawab sekarang" dihapus. */
+          /* Revisi 20: saat pilihan jawaban soal muncul, narasi mengajak
+             menjawab — "Sekarang, setelah melakukan eksperimen, saatnya
+             menjawab pertanyaannya: ... Pilih satu jawaban dari tiga pilihan!" */
+          Narasi.play('s' + stId[1] + '_m' + (i + 1) + '_soal');
         }
         refreshStepLocks(i);
       });

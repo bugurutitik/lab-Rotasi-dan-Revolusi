@@ -358,7 +358,14 @@ const Stasiun2 = (() => {
     if (i !== curCtx) {
       curCtx = i;
       if (i === 0) { monthsVisited.clear(); yearDone = false; autoSweep = 0; bulanIdx = 1; curTheta = thetaOf(BULAN[1].hari); tgtTheta = curTheta; updateCards(1); }
-      if (i === 1) { musimJepang.clear(); idnMonths.clear(); idnHujanSeen = false; idnKemarauSeen = false; seasonSweep = 0; }
+      if (i === 1) {
+        musimJepang.clear(); idnMonths.clear(); idnHujanSeen = false; idnKemarauSeen = false; seasonSweep = 0;
+        /* Revisi 20: posisi Bumi dikembalikan ke FEBRUARI saat misi musim
+           dibuka, sehingga saat tombol "Tampilkan Maret" diklik, perpindahan
+           Bumi Februari -> Maret terlihat berevolusi (bila sebelumnya berakhir
+           di bulan lain, lompatannya tidak teramati). */
+        bulanIdx = 1; curTheta = thetaOf(BULAN[1].hari); tgtTheta = curTheta; updateCards(1);
+      }
       if (i === 2) { junSeen = false; desSeen = false; durationCardsShown = false; }
     }
     /* hentikan putaran otomatis agar pengamatan bulan terarah */

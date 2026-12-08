@@ -115,7 +115,7 @@ const Stasiun3 = (() => {
       tujuan: 'Menjelaskan perubahan fase Bulan berdasarkan posisi Bulan terhadap Bumi dan Matahari serta mengenali empat fase utamanya.',
       langkah: [
         { f: 'teleskop', t: 'Buka jendela teleskop untuk mengamati bagian Bulan yang terang dari Bumi.', action: 'telescope', actionLabel: 'Buka Jendela Teleskop' },
-        { f: 'posisi', t: 'Geser posisi Bulan ke sedikitnya empat posisi berbeda pada orbitnya (gunakan penggeser di bawah) sambil memperhatikan teleskop. Status: <b id="s3PosisiStatus">Posisi Bulan pada orbit: 0° — 0 posisi teramati</b>', control: 'moonorbit' },
+        { f: 'posisi', t: 'Geser posisi Bulan ke sedikitnya empat posisi berbeda pada orbitnya (gunakan penggeser di bawah) sambil memperhatikan teleskop.', control: 'moonorbit' },
         { f: 'fase4', t: 'Buka kalender untuk mengenali Bulan Baru, Bulan Setengah (Kuartal I), Bulan Purnama, dan Bulan Setengah (Kuartal III).', action: 'phase-calendar', actionLabel: 'Buka Kalender Fase Bulan' }
       ],
       soal: [{ opts: [
@@ -372,14 +372,9 @@ const Stasiun3 = (() => {
   }
 
   /* =================== HUD =================== */
-  /* Revisi 15: status posisi Bulan pada teks langkah — sudut orbit saat ini
-     & jumlah fase teramati; langkah selesai otomatis setelah 4 fase. */
-  function updatePosisiStatus() {
-    const elSt = document.getElementById('s3PosisiStatus');
-    if (!elSt) return;
-    const deg = Math.round(((orbitPhi % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / Math.PI * 180);
-    elSt.textContent = 'Posisi Bulan pada orbit: ' + deg + '\u00b0 \u2014 ' + seenFase.size + ' posisi teramati';
-  }
+  /* Revisi 20: tulisan status teknis "Posisi Bulan pada orbit: N° — X posisi
+     teramati" pada teks langkah dihapus — langkah tetap selesai otomatis
+     setelah 4 fase berbeda teramati lewat teleskop. */
 
   function updateHUD() {
     const f = faseSekarang();
@@ -391,7 +386,6 @@ const Stasiun3 = (() => {
     }
     /* catat fase yang sudah diamati */
     if (curCtx === 2 && telescopeSeen) seenFase.add(f.idx);   /* Revisi 17: dicatat setelah teleskop dibuka */
-    updatePosisiStatus();
 
     /* strip fase: tandai yang sudah diamati & sorot yang aktif */
     FASE_8.forEach((_, i) => {

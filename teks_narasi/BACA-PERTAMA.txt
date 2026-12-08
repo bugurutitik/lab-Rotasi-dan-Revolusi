@@ -1,0 +1,35 @@
+OTABUMI 3D — FOLDER TEKS NARASI PEMANDU
+========================================
+Folder ini berisi teks lengkap (transkrip) seluruh narasi pemandu OTABUMI 3D.
+Setiap berkas .txt di sini berpasangan dengan berkas .mp3 bernama sama di folder narasi/.
+
+Daftar berkas:
+- p00_boot.txt            : Narasi layar pembuka (3 misteri pemantik)
+- p01_tujuan.txt          : Narasi modal Tujuan Pembelajaran
+- p02_resume.txt          : Narasi pilihan "Lanjutkan Misi Sebelumnya"
+- p10_hub.txt             : Narasi ruang angkasa (petunjuk navigasi)
+- p40_rotate.txt          : Narasi Panduan Singkat (menu petunjuk ?)
+- p50_tentang.txt         : Narasi menu Tentang Media (i)
+- p51_saku.txt            : Narasi menu Saku Konsep
+- p30_kapal.txt           : Narasi Kapal Induk Refleksi (jurnal & refleksi)
+- p31_victory.txt         : Narasi spanduk kemenangan stasiun
+- p32_benar.txt           : Narasi "Jawabanmu betul" (sebelum popup Misi Selesai)
+- s1_stasiun.txt          : Narasi popup peta misi Stasiun 1 — Rotasi Bumi
+- s1_m1..s1_m3.txt        : Narasi pengantar Misi 1–3 Stasiun 1 (otomatis saat kartu misi dibuka)
+- s1_m1_soal dst          : Narasi ajakan menjawab soal (saat eksperimen selesai)
+- s1_m1_kesimpulan.txt dst: Narasi kesimpulan tiap misi Stasiun 1
+- s2_stasiun.txt          : Narasi popup peta misi Stasiun 2 — Revolusi Bumi
+- s2_m1..s2_m3.txt        : Narasi pengantar Misi 1–3 Stasiun 2
+- s2_m*_soal.txt          : Narasi ajakan menjawab soal Stasiun 2
+- s2_m*_kesimpulan.txt    : Narasi kesimpulan tiap misi Stasiun 2
+- s3_stasiun.txt          : Narasi popup peta misi Stasiun 3 — Gerakan Bulan
+- s3_m1..s3_m3.txt        : Narasi pengantar Misi 1–3 Stasiun 3
+- s3_m*_soal.txt          : Narasi ajakan menjawab soal Stasiun 3
+- s3_m*_kesimpulan.txt    : Narasi kesimpulan tiap misi Stasiun 3
+
+Suara (Revisi 20): SELURUH narasi kini memakai SATU karakter suara yang sama,
+yaitu suara pria id-ID-ArdiNeural, dihasilkan lewat Edge Text-to-Speech dengan
+kecepatan -10% (sedikit lebih lambat dari versi sebelumnya agar mudah diikuti).
+Narasi pengantar misi berbunyi "Misi ... Klik Mulai Eksperimen untuk mengetahui
+jawabannya!" dan diputar otomatis saat kartu misi dibuka. Volume narasi dapat
+diatur pada pengaturan suara.

@@ -117,6 +117,8 @@ const Panels = (() => {
     root.classList.add('open');
     root.setAttribute('aria-hidden', 'false');
     show(0);
+    /* Revisi 20: narasi Saku Konsep otomatis saat dibuka */
+    Narasi.play('p51_saku');
   }
 
 
@@ -148,7 +150,7 @@ const Panels = (() => {
           <li><b>Model &amp; elemen 3D</b>: Bumi, Bulan, Matahari, planet, astronot, kapal induk, kubah laboratorium, dan seluruh properti adegan — dibangun dari primitif geometri Three.js.</li>
           <li><b>Tekstur</b>: peta Bumi siang, peta zona waktu WIB/WITA/WIT, permukaan Bulan, Matahari, dan planet — digambar secara prosedural.</li>
           <li><b>Audio</b>: musik latar dan seluruh efek suara (klik, sapuan, bintang, salah) — disintesis melalui Web Audio API.</li>
-          <li><b>Audio narasi pemandu</b>: seluruh narasi pemandu (perkenalan, misi, dan kesimpulan kegiatan) dihasilkan melalui <b>Microsoft Edge Text-to-Speech (edge-tts)</b> memakai suara neural bahasa Indonesia <i>id-ID-GadisNeural</i> (pemandu utama) dan <i>id-ID-ArdiNeural</i> (narator misi &amp; kesimpulan), berkas MP3 tersimpan di folder <i>narasi/</i> dan teks lengkapnya di folder <i>teks_narasi/</i>. Voice disintesis oleh layanan <i>Microsoft Azure Neural TTS</i>.</li>
+          <li><b>Audio narasi pemandu</b>: seluruh narasi pemandu (pembuka, tujuan, ruang angkasa, pengantar misi, ajakan menjawab soal, jawaban benar, kesimpulan kegiatan, menu, hingga kemenangan) dihasilkan melalui <b>Microsoft Edge Text-to-Speech (edge-tts)</b> memakai satu suara neural pria bahasa Indonesia <i>id-ID-ArdiNeural</i> agar karakter pemandu konsisten di seluruh halaman, berkas MP3 tersimpan di folder <i>narasi/</i> dan teks lengkapnya di folder <i>teks_narasi/</i>. Voice disintesis oleh layanan <i>Microsoft Azure Neural TTS</i>.</li>
           <li><b>Ikon</b>: digambar sebagai SVG khusus media ini.</li>
           <li><b>Font</b>: Rajdhani dan Noto Sans (Google Fonts, lisensi terbuka SIL Open Font License).</li>
         </ul>
@@ -201,11 +203,15 @@ const Panels = (() => {
     root.classList.add('open');
     root.setAttribute('aria-hidden', 'false');
     show(0);
+    /* Revisi 20: narasi Tentang Media otomatis saat dibuka */
+    Narasi.play('p50_tentang');
   }
 
   function closeModal() {
     const root = document.getElementById('modalRoot');
     const wasKapal = !!root.querySelector('.kapal-modal');
+    /* Revisi 20: narasi otomatis mati saat popup ditutup (pindah halaman) */
+    Narasi.stop();
     root.classList.remove('open');
     root.setAttribute('aria-hidden', 'true');
     root.innerHTML = '';
