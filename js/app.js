@@ -1,394 +1,610 @@
 /* ============================================================
-   LABORATORIUM MAYA IPAS — app.js
-   Titik masuk: penskalaan panggung 16:9, layar penuh, modal &
-   toast, pengaturan suara, perekatan modul, layar muat awal,
-   navigasi halaman, dan penanganan kesalahan global.
+   OTABUMI 3D — app.js
+   Titik masuk aplikasi: layar muat (dengan pertanyaan pemantik),
+   modal TUJUAN PEMBELAJARAN saat MULAI MISI diklik, mesin keadaan
+   (hub ↔ stasiun ↔ kapal induk), alur penyelidikan langsung
+   (Kartu Misi → Daftar Penyelidikan: eksperimen dulu, lalu soal),
+   selebrasi misi + auto-fly kembali ke titik default, HUD, tombol
+   suara/zoom, toast, dan panduan singkat.
    ============================================================ */
 'use strict';
 
 const App = (() => {
 
-  /* ---------------- Panggung 16:9 ---------------- */
-  const STAGE_W = 1280, STAGE_H = 720;
-  let stageScale = 1;
-  function fitStage() {
-    const stage = document.getElementById('stage');
-    const s = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
-    stageScale = s;
-    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
-    if (typeof SceneMgr !== 'undefined') SceneMgr.onResize(stageScale);
-  }
-  const getScale = () => stageScale;
+  const STN = {
+    s1: { mod: () => Stasiun1, panel: 'panel_s1', ikon: 'rotate' },
+    s2: { mod: () => Stasiun2, panel: 'panel_s2', ikon: 'orbit' },
+    s3: { mod: () => Stasiun3, panel: 'panel_s3', ikon: 'moon' }
+  };
 
-  /* ---------------- Toast ---------------- */
+  /* Tujuan pembelajaran (tampil saat MULAI MISI diklik) */
+  const TUJUAN = 'Peserta didik dapat menganalisis dan menjelaskan hubungan rotasi dan revolusi di sistem tata surya dengan peristiwa kehidupan sehari-hari di Bumi.';
+
+  let curStn = null;          /* stasiun yang sedang dibuka */
+  let mode = 'boot';          /* boot | hub | station */
+  let victoryT = null;
+
+  /* =================== UTIL UI =================== */
   function toast(msg, type = '') {
     const wrap = document.getElementById('toastWrap');
     const t = document.createElement('div');
     t.className = 'toast ' + type;
-    t.textContent = msg;
+    const ikon = { ok: 'check', bad: 'warn', warn: 'warn', info: 'info' }[type] || 'info';
+    t.innerHTML = iconSVG(ikon, 18) + '<span>' + msg + '</span>';
     wrap.appendChild(t);
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 2600);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 340); }, 3400);
   }
 
-  /* ---------------- Modal umum ---------------- */
-  function modal({ title, body, actions = [] }) {
+  function confirmBox(title, text, onYes, onNo) {
     const root = document.getElementById('modalRoot');
-    root.innerHTML = '';
-    const box = document.createElement('div');
-    box.className = 'modal';
-    box.innerHTML = `<h3>${title || ''}</h3><div class="modal-body">${body || ''}</div><div class="modal-actions"></div>`;
-    const act = box.querySelector('.modal-actions');
-    actions.forEach(a => {
-      const btn = document.createElement('button');
-      btn.className = 'btn ' + (a.cls || '');
-      btn.innerHTML = (a.icon ? iconSVG(a.icon) : '') + '<span>' + a.label + '</span>';
-      btn.addEventListener('click', () => { AudioSys.play('click'); if (a.onClick) a.onClick(closeModal); });
-      act.appendChild(btn);
-    });
-    root.appendChild(box);
+    root.innerHTML = `
+      <div class="modal small">
+        <h3>${title}</h3>
+        <p class="confirm-p">${text}</p>
+        <div class="modal-actions">
+          <button class="btn ghost" id="cfNo">Kembali ke Misi</button>
+          <button class="btn danger" id="cfYes">${iconSVG('reset', 17)}<span>Ya, Lanjutkan</span></button>
+        </div>
+      </div>`;
     root.classList.add('open');
     root.setAttribute('aria-hidden', 'false');
+    root.querySelector('#cfNo').addEventListener('click', () => { Panels.closeModal(); });
+    root.querySelector('#cfYes').addEventListener('click', () => { AudioSys.play('click'); Panels.closeModal(); onYes(); });
+    if (onNo) root.querySelector('#cfNo').addEventListener('click', onNo, { once: true });
   }
-  function closeModal() {
+
+  /* =================== TUJUAN PEMBELAJARAN =================== */
+  /* Tampil tepat setelah tombol MULAI MISI diklik. */
+  function showTujuan() {
     const root = document.getElementById('modalRoot');
-    root.classList.remove('open');
-    root.setAttribute('aria-hidden', 'true');
-    root.innerHTML = '';
-  }
-  function confirmBox(title, text, onYes) {
-    modal({
-      title,
-      body: `<p>${text}</p>`,
-      actions: [
-        { label: 'Batal', cls: 'ghost', onClick: c => c() },
-        { label: 'Ya, lanjutkan', cls: 'green', icon: 'check', onClick: () => { closeModal(); onYes(); } }
-      ]
+    root.innerHTML = `
+      <div class="modal misi-modal">
+        <div class="misi-tag green">${iconSVG('target', 18)} TUJUAN PEMBELAJARAN</div>
+        <h3>Misi Astronot Jagat Raya</h3>
+        <p class="misi-sub">Setelah menyelesaikan seluruh misi ini, kamu diharapkan mampu:</p>
+        <div class="tujuan-box">${iconSVG('bulb', 20)}<span><b>${TUJUAN}</b></span></div>
+        <p class="misi-sub">Temukan jawaban pertanyaan pemantik tadi lewat eksperimen di 3 stasiun:</p>
+        <div class="tujuan-st">
+          <span>${iconSVG('rotate', 17)} Stasiun 1 — Rotasi Bumi</span>
+          <span>${iconSVG('orbit', 17)} Stasiun 2 — Revolusi Bumi</span>
+          <span>${iconSVG('moon', 17)} Stasiun 3 — Gerakan Bulan</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="tujuanOk">${iconSVG('rocket', 18)}<span>Terbang ke Ruang Angkasa!</span></button>
+        </div>
+      </div>`;
+    root.classList.add('open');
+    root.setAttribute('aria-hidden', 'false');
+    root.querySelector('#tujuanOk').addEventListener('click', () => {
+      AudioSys.play('sweep');
+      Panels.closeModal();
+      Narasi.play('p10_hub');   /* Revisi 19: narasi ruang angkasa */
+      runTutorial();
     });
   }
 
-  /* ---------------- Pengaturan suara ---------------- */
-  function openSoundSettings() {
-    const st = AudioSys.getSettings();
-    modal({
-      title: 'PENGATURAN SUARA',
-      body: `
-        <div class="range-row"><span>Musik latar</span>
-          <input type="range" class="sl" id="rngMusic" min="0" max="100" value="${Math.round(st.music * 100)}"></div>
-        <div class="range-row"><span>Efek suara</span>
-          <input type="range" class="sl" id="rngSfx" min="0" max="100" value="${Math.round(st.sfx * 100)}"></div>
-        <div class="range-row"><span>Narasi</span>
-          <input type="range" class="sl" id="rngNarr" min="0" max="100" value="${Math.round((st.narration == null ? 0.9 : st.narration) * 100)}"></div>
-        <div class="range-row"><span>Semua suara</span>
-          <button class="btn ${st.muted ? '' : 'green'}" id="btnMuteAll"><span>${st.muted ? 'Suara Mati — Aktifkan' : 'Suara Aktif — Matikan'}</span></button></div>
-        <p style="font-size:11.5px;color:#7189b3;font-weight:600;margin-top:6px">
-          Narasi menggunakan rekaman suara TTS AI bahasa Indonesia (id-ID-ArdiNeural) yang tersimpan lokal.</p>`,
-      actions: [{ label: 'Selesai', cls: 'cyan', onClick: c => c() }]
-    });
-    const rngM = document.getElementById('rngMusic');
-    const rngS = document.getElementById('rngSfx');
-    const rngN = document.getElementById('rngNarr');
-    rngM.addEventListener('input', () => AudioSys.setMusic(rngM.value / 100));
-    rngS.addEventListener('input', () => { AudioSys.setSfx(rngS.value / 100); AudioSys.play('click'); });
-    rngN.addEventListener('input', () => AudioSys.setNarration(rngN.value / 100));
-    rngN.addEventListener('change', () => {
-      /* pratinjau volume: ulangi narasi HALAMAN SAAT INI (bukan narasi sambutan) */
-      if (rngN.value > 0 && !Narrator.isNarrating()) Nav.narrateCurrent();
-    });
-    document.getElementById('btnMuteAll').addEventListener('click', () => {
-      const m = AudioSys.toggleMute();
-      openSoundSettings();
-      updateSoundIcon();
-      toast(m ? 'Semua suara dimatikan.' : 'Suara diaktifkan kembali.');
-    });
+  function runTutorial() {
+    let coached = false;
+    try { coached = localStorage.getItem('misa_coach') === '1'; } catch (e) { /* aman */ }
+    if (coached) return;
+    try { localStorage.setItem('misa_coach', '1'); } catch (e) { /* aman */ }
+    setTimeout(() => toast('Geser kanvas (drag kiri) untuk memutar sudut pandang 360°, drag kanan/2 jari untuk PAN, scroll/cubit untuk zoom.', 'info'), 800);
+    setTimeout(() => toast('Klik stasiun yang ingin kamu kunjungi. Astronot akan berpindah otomatis!', 'info'), 5200);
+    setTimeout(() => toast('Selesaikan DAFTAR PENYELIDIKAN di 3 stasiun — lakukan eksperimennya untuk membuka soalnya!', 'info'), 9600);
   }
 
-  function updateSoundIcon() {
-    const st = AudioSys.getSettings();
-    const btn = document.getElementById('btnSound');
-    if (btn) btn.innerHTML = iconSVG(st.muted ? 'mute' : 'speaker');
+  /* =================== SIKLUS STASIUN =================== */
+  function arriveStation(id) {
+    const M = STN[id].mod().META;
+    Journal.visited(id);
+    AudioSys.play('notify');
+
+    /* --- Kartu tujuan stasiun: ditampilkan setiap kali stasiun dipilih --- */
+    const root = document.getElementById('modalRoot');
+    root.innerHTML = `
+      <div class="modal misi-modal">
+        <div class="misi-tag">${iconSVG('target', 18)} PETA MISI STASIUN</div>
+        <h3>${M.nama}</h3>
+        <p class="misi-sub">${M.kubah}</p>
+        <div class="misi-cerita"><b>Di stasiun ini kamu akan bereksperimen untuk mengetahui:</b><ol class="station-mission-list">${(M.misi || []).map(x => `<li>${x.charAt(0).toUpperCase() + x.slice(1)}</li>`).join('')}</ol></div>
+        <div class="modal-actions">
+          <button class="btn ghost" id="misiBack">${iconSVG('back', 17)}<span>Nanti saja</span></button>
+          <button class="btn primary" id="misiNext">${iconSVG('rocket', 18)}<span>Mulai Eksperimen!</span></button>
+        </div>
+      </div>`;
+    root.classList.add('open');
+    root.setAttribute('aria-hidden', 'false');
+
+    root.querySelector('#misiBack').addEventListener('click', () => {
+      Panels.closeModal();
+      Hub.flyHome();
+    });
+    root.querySelector('#misiNext').addEventListener('click', () => {
+      AudioSys.play('click');
+      Panels.closeModal();
+      openStation(id);
+    });
+    /* Revisi 19: narasi popup peta misi stasiun */
+    Narasi.play('s' + id[1] + '_stasiun');
   }
 
-  /* ---------------- Tombol narasi ---------------- */
-  function updateNarasiIcon() {
-    const btn = document.getElementById('btnNarasi');
-    if (!btn) return;
-    btn.classList.toggle('narrating', Narrator.isNarrating());
-  }
+  function openStation(id) {
+    curStn = id;
+    mode = 'station';
+    document.body.classList.add('in-station');
+    Hub.leave();
+    Hub.pauseInput(true);
 
-  /* ---------------- Layar penuh ---------------- */
-  function toggleFullscreen() {
-    const el = document.documentElement;
-    if (!document.fullscreenElement) {
-      (el.requestFullscreen || el.webkitRequestFullscreen || function () { }).call(el);
-    } else {
-      (document.exitFullscreen || document.webkitExitFullscreen || function () { }).call(document);
+    const M = STN[id].mod().META;
+    document.getElementById('stnView').classList.add('open');
+
+    /* judul stasiun tampil di HUD, di samping logo OTABUMI 3D */
+    document.getElementById('hudStnIc').innerHTML = iconSVG(STN[id].ikon, 20);
+    document.getElementById('hudStnT').textContent = M.nama;
+    document.getElementById('hudStnS').textContent = M.kubah;
+
+    /* tampilkan panel & kanvas milik stasiun ini saja */
+    for (const sid of ['s1', 's2', 's3']) {
+      document.getElementById('panel_' + sid).classList.toggle('on', sid === id);
+      document.getElementById(sid + 'Canvas').classList.toggle('on', sid === id);
+    }
+    document.getElementById('stnView').classList.toggle('stn-s3', id === 's3');
+    document.getElementById('stnView').classList.toggle('stn-s1', id === 's1');
+    document.getElementById('stnView').classList.toggle('stn-s2', id === 's2');
+
+    const prog = Store.getProgress();
+    STN[id].mod().enter();
+
+    if (prog[id].done && prog[id].inv && Array.isArray(prog[id].inv.ans) && prog[id].inv.ans.length === 3 && prog[id].inv.ans.every(Boolean)) {
+      setTimeout(() => toast('Ketiga misi di stasiun ini telah diselesaikan. Kamu boleh mengulang eksperimen atau melanjutkan ke stasiun lain.', 'ok'), 600);
     }
   }
 
-  /* ---------------- Layar muat awal ---------------- */
-  function preloadBootAssets(onProgress, onDone) {
-    const gambar = [
-      'assets/img/textures/earth_day.png', 'assets/img/textures/earth_zones.png',
-      'assets/img/textures/moon.png', 'assets/img/textures/sun.png',
-      'assets/img/textures/glow.png', 'assets/img/textures/star.png',
-      'assets/icons/favicon.svg', 'assets/dev/dev-photo.png'
-    ];
-    const audioList = [
-      'audio/music/labspace.mp3',
-      'audio/sfx/click.wav', 'audio/sfx/pop.wav', 'audio/sfx/correct.wav',
-      'audio/sfx/wrong.wav', 'audio/sfx/save.wav', 'audio/sfx/notify.wav',
-      'audio/narasi/p00_sambutan1.mp3', 'audio/narasi/p01_balon1.mp3'
-    ];
-    const total = gambar.length + audioList.length + 1;
-    let done = 0, fired = false;
-    const finish = () => { if (!fired) { fired = true; onDone(); } };
-    const step = () => {
-      done++;
-      if (onProgress) onProgress(Math.min(100, Math.round(done / total * 100)));
-      if (done >= total) finish();
+  function exitStation(force) {
+    if (!curStn) return;
+    const id = curStn;
+    const prog = Store.getProgress();
+
+    const doExit = () => {
+      Narasi.stop();   /* Revisi 19: hentikan narasi saat keluar stasiun */
+      STN[id].mod().leave();
+      document.getElementById('stnView').classList.remove('open');
+      document.body.classList.remove('in-station');
+      document.getElementById('victory').classList.remove('show');
+      clearTimeout(victoryT);
+      curStn = null;
+      mode = 'hub';
+      Hub.enter();
+      Hub.pauseInput(false);
+      Hub.flyHome();
     };
-    gambar.forEach(src => {
-      const im = new Image();
-      im.onload = step; im.onerror = step;
-      im.src = src;
-    });
-    audioList.forEach(src => {
-      try {
-        const el = new Audio();
-        let settled = false;
-        const ok = () => { if (!settled) { settled = true; step(); } };
-        el.addEventListener('canplaythrough', ok, { once: true });
-        el.addEventListener('error', ok, { once: true });
-        el.preload = 'auto';
-        el.src = src;
-        el.load();
-        setTimeout(ok, 6000);
-      } catch (e) { step(); }
-    });
-    try { document.fonts.load("700 16px Orbitron").then(step, step); } catch (e) { step(); }
-    setTimeout(finish, 12000);
-  }
 
-  /* Prefetch narasi saat idle (mode http; mode file diabaikan) */
-  function idlePrefetchNarrasi() {
-    if (typeof NARASI_TEKS === 'undefined' || typeof fetch !== 'function') return;
-    const ids = Object.keys(NARASI_TEKS);
-    let i = 0;
-    const next = () => {
-      if (i >= ids.length) return;
-      const id = ids[i++];
-      fetch('audio/narasi/' + id + '.mp3', { cache: 'force-cache' })
-        .catch(() => { /* offline/mode file — abaikan */ })
-        .finally(() => setTimeout(next, 120));
-    };
-    setTimeout(next, 2500);
-  }
-
-  /* ---------------- Penanganan kesalahan ---------------- */
-  window.addEventListener('error', e => {
-    console.warn('Laboratorium Maya menangkap kesalahan:', e.message);
-  });
-  window.addEventListener('unhandledrejection', e => {
-    console.warn('Laboratorium Maya menangkap penolakan promise:', e.reason);
-  });
-
-  /* ---------------- Boot ---------------- */
-  function boot() {
-    fitStage();
-    window.addEventListener('resize', fitStage);
-
-    mountIcons(document);
-    AudioSys.init();
-    Narrator.onStart(updateNarasiIcon);
-    Narrator.onEnd(updateNarasiIcon);
-
-    /* klik pertama: buka kunci audio + SFX tombol umum */
-    document.addEventListener('pointerdown', e => {
-      if (Nav.current !== 'p00') AudioSys.unlock();
-      const b = e.target.closest('.btn, .sb-item, .ctlbtn, .menucard, .chip, .gal-obj, .opt, .wb-chip, .match-item, .hint-card, .feelopt, .mini-clock, .idn-city, .imgpick-opt, .exp-card, .tgl');
-      if (b) AudioSys.play('click');
-    }, { capture: true });
-
-    document.getElementById('btnSound').addEventListener('click', openSoundSettings);
-    document.getElementById('btnNarasi').addEventListener('click', () => {
-      /* ulangi narasi halaman yang sedang dibuka */
-      Nav.narrateCurrent();
-    });
-    document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
-    document.addEventListener('fullscreenchange', () => {
-      const btn = document.getElementById('btnFullscreen');
-      btn.innerHTML = iconSVG(document.fullscreenElement ? 'shrink' : 'expand');
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeModal();
-    });
-
-    /* inisialisasi modul halaman */
-    Pages.init();
-    Galeri.init();
-    RotasiLab.init();
-    RevolusiLab.init();
-    ZonaLab.init();
-    MusimLab.init();
-    Eksperimen.init();
-    Evaluasi.init();
-
-    /* peta narasi halaman + narasi materi lanjutan */
-    const PAGE_NARASI = {
-      p00: 'p00_sambutan1', p01: 'p01_balon1', p02: 'p02_balon1',
-      p03: 'p03_balon1', p04: 'p04_balon1', p05: 'p05_balon1',
-      p06: 'p06_balon1', p07: 'p07_balon1', p08: 'p08_balon1',
-      p09: 'p09_balon1', p10: 'p10_balon1', p11: 'p11_balon1', p12: 'p12_balon1'
-    };
-    for (const pg in PAGE_NARASI) Nav.setNarration(pg, PAGE_NARASI[pg]);
-    /* setelah narasi pembuka, lab otomatis melanjutkan ke narasi materi konsep */
-    const PAGE_NARASI_MATERI = {
-      p04: 'p04_materi', p05: 'p05_materi', p06: 'p06_materi', p07: 'p07_materi'
-    };
-    for (const pg in PAGE_NARASI_MATERI) Nav.setNarration2(pg, PAGE_NARASI_MATERI[pg]);
-
-    /* kait enter/leave halaman */
-    Nav.register('p00', {
-      enter: () => Pages.splashReset(),
-      leave: () => Pages.splashLeave()
-    });
-    Nav.register('p01', { enter: () => Pages.renderHome() });
-    Nav.register('p02', { enter: () => Pages.renderHints() });
-    Nav.register('p03', { enter: () => Galeri.enter(), leave: () => Galeri.leave() });
-    Nav.register('p04', { enter: () => RotasiLab.enter(), leave: () => RotasiLab.leave() });
-    Nav.register('p05', { enter: () => RevolusiLab.enter(), leave: () => RevolusiLab.leave() });
-    Nav.register('p06', { enter: () => ZonaLab.enter(), leave: () => ZonaLab.leave() });
-    Nav.register('p07', { enter: () => MusimLab.enter(), leave: () => MusimLab.leave() });
-    Nav.register('p08', { enter: () => Eksperimen.enter(), leave: () => Eksperimen.leave() });
-    Nav.register('p09', { enter: () => Evaluasi.enter(), leave: () => Evaluasi.leave() });
-    Nav.register('p10', { enter: () => Pages.enterReflection() });
-    Nav.register('p11', { enter: () => {} });
-    Nav.register('p12', { enter: () => {} });
-
-    Nav.init();
-
-    /* LAYAR MUAT AWAL */
-    const loader = document.getElementById('bootLoader');
-    const fill = document.getElementById('bootFill');
-    const sub = document.getElementById('bootSub');
-    preloadBootAssets(p => {
-      if (fill) fill.style.width = p + '%';
-      if (sub) sub.textContent = p < 100 ? 'Memuat aset… ' + p + '%' : 'Laboratorium siap!';
-    }, () => {
-      if (loader) {
-        loader.classList.add('boot-done');
-        setTimeout(() => loader.remove(), 520);
-      }
-      updateSoundIcon();
-      try {
-        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-      } catch (e) { /* mode file aman */ }
-      Nav.go('p00');
-      idlePrefetchNarrasi();
-      console.log('%cLABORATORIUM MAYA IPAS siap! Rotasi & Revolusi Bumi.', 'color:#00e5ff;font-weight:bold');
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-
-  return { toast, modal, confirmBox, closeModal, openSoundSettings, fitStage, getScale, updateNarasiIcon };
-})();
-
-/* ============================================================
-   NAVIGASI HALAMAN
-   ============================================================ */
-const Nav = (() => {
-  let current = null;
-  const hooks = {};       /* id -> {enter, leave} */
-  const narasiPg = {};    /* id -> ID narasi */
-  const narasiPg2 = {};   /* id -> ID narasi materi lanjutan */
-  const visitedSession = new Set();
-
-  function register(id, h) { hooks[id] = h; }
-  function setNarration(id, narasiId) { narasiPg[id] = narasiId; }
-  function setNarration2(id, narasiId) { narasiPg2[id] = narasiId; }
-
-  /* Putar narasi pembuka; jika ada narasi materi, sambung otomatis. */
-  function playNarasi() {
-    const nid = narasiPg[current];
-    if (!nid) {
-      if (current === 'p03' && typeof Galeri !== 'undefined') Galeri.narrateObject();
-      else if (current === 'p08' && typeof Eksperimen !== 'undefined') Eksperimen.narrateCurrent();
+    if (!force && !prog[id].done) {
+      confirmBox('Misi belum selesai…',
+        `Penyelidikan di ${STN[id].mod().META.nama} belum tuntas. Kembali sekarang ke ruang angkasa?`,
+        doExit);
       return;
     }
-    const nid2 = narasiPg2[current];
-    Narrator.speak(nid, nid2 ? { onend: () => Narrator.speak(nid2) } : undefined);
+    doExit();
   }
 
-  function updateChrome(id) {
-    const isSplash = id === 'p00';
-    document.getElementById('sidebar').classList.toggle('on-splash', isSplash);
-    document.getElementById('maincol').classList.toggle('on-splash', isSplash);
-    document.getElementById('topbar2').classList.toggle('on-splash', isSplash);
-    document.querySelectorAll('.sb-item').forEach(b => {
-      b.classList.toggle('active', b.dataset.nav === id);
-      b.classList.toggle('done', visitedSession.has(b.dataset.nav) && b.dataset.nav !== id);
-    });
-    /* judul topbar */
-    const t = document.getElementById('tbTitle');
-    const lab = document.getElementById('tbLab');
-    const META = {
-      p01: ['', 'BERANDA LABORATORIUM'],
-      p02: ['PETUNJUK', 'CARA MENGGUNAKAN'],
-      p03: ['GALERI', 'GALERI TATA SURYA'],
-      p04: ['LAB 01', 'LABORATORIUM ROTASI BUMI'],
-      p05: ['LAB 02', 'LABORATORIUM REVOLUSI BUMI'],
-      p06: ['LAB 03', 'LABORATORIUM ZONA WAKTU'],
-      p07: ['LAB 04', 'LABORATORIUM PERGANTIAN MUSIM'],
-      p08: ['LAB 05', 'RUANG EKSPERIMEN VIRTUAL'],
-      p09: ['EVALUASI', 'EVALUASI PEMAHAMAN'],
-      p10: ['REFLEKSI', 'REFLEKSI PENELITI MUDA'],
-      p11: ['INFO', 'KREDIT & REFERENSI'],
-      p12: ['INFO', 'PENGEMBANG']
+  /* =================== KEMENANGAN =================== */
+  function notifyDone(id) {
+    const prog = Store.getProgress();
+    if (prog[id].done) return;   /* sudah pernah selesai */
+
+    AudioSys.play('victory');
+    Journal.log(id, 'MISI SELESAI', 'Semua penyelidikan selesai & soal terjawab');
+
+    /* spanduk kemenangan */
+    const v = document.getElementById('victory');
+    v.innerHTML = `
+      <div class="v-inner">
+        <div class="v-ring">${iconSVG('check', 46)}</div>
+        <h2>MISI SELESAI!</h2>
+        <p>Penyelidikan ${STN[id].mod().META.nama} berhasil, Peneliti Muda! Penemuanmu tercatat di Jurnal Lab.</p>
+        <div class="v-stars">
+          <span class="pop">${iconSVG('star', 26)}</span><span class="pop d1">${iconSVG('star', 26)}</span><span class="pop d2">${iconSVG('star', 26)}</span>
+        </div>
+      </div>`;
+    v.classList.add('show');
+    Narasi.play('p31_victory');   /* Revisi 19: narasi kemenangan stasiun */
+
+    /* lencana hijau di gerbang + terbang pulang otomatis */
+    victoryT = setTimeout(() => {
+      const prog2 = Store.getProgress();
+      prog2[id].done = true;
+      Store.saveProgress(prog2);
+      Hub.setStationDone(id);
+      exitStation(true);
+
+      const all = prog2.s1.done && prog2.s2.done && prog2.s3.done;
+      setTimeout(() => {
+        toast(all
+          ? 'Semua stasiun tuntas — Kapal Induk Refleksi terbuka!'
+          : 'Pilih stasiun penyelidikan berikutnya, Peneliti Muda!', 'ok');
+        if (all) {
+          Hub.setShipUnlocked(true);
+          AudioSys.play('star');
+          Journal.log('ship', 'Kapal Induk Refleksi terbuka');
+        }
+      }, 1600);
+    }, 2600);
+  }
+
+  /* =================== KAPAL INDUK =================== */
+  function arriveShip() {
+    Journal.visited('ship');
+    AudioSys.play('pop');
+    Panels.openKapalInduk();   /* narasi p30_kapal diputar dari openKapalInduk (panels.js) */
+  }
+
+  /* =================== BOOT =================== */
+  /* Isi ikon placeholder di HTML (span.ic-*) */
+  function fillIcons() {
+    const map = {
+      '.ic-saku': 'book', '.ic-music': 'music', '.ic-sfx': 'sfx', '.ic-narasi': 'speaker', '.ic-full': 'expand',
+      '.ic-help': 'help', '.ic-back': 'back', '.ic-card': 'target', '.ic-gauge': 'gauge',
+      '.ic-pause': 'pause', '.ic-play': 'play', '.ic-globe': 'globe', '.ic-clock': 'clock', '.ic-eye': 'eye',
+      '.ic-season': 'season', '.ic-lock': 'lock', '.ic-warn': 'warn', '.ic-reset': 'reset',
+      '.ic-senter': 'senter', '.ic-calendar': 'calendar', '.ic-quiz': 'quiz', '.ic-swap': 'swap',
+      '.ic-target': 'target', '.ic-bulb': 'bulb', '.ic-orbit': 'orbit', '.ic-axis': 'axis',
+      '.ic-info': 'info'
     };
-    const m = META[id] || ['', ''];
-    if (t) t.textContent = m[1];
-    if (lab) { lab.textContent = m[0]; lab.style.display = m[0] ? '' : 'none'; }
-  }
-
-  function go(id, opts = {}) {
-    if (current === id) return;
-    const prev = current;
-    if (prev && hooks[prev] && hooks[prev].leave) hooks[prev].leave();
-    Narrator.stop(); App.updateNarasiIcon();
-    if (typeof SceneMgr !== 'undefined') SceneMgr.setActive(id);
-
-    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
-    current = id;
-    visitedSession.add(id);
-    Store.markVisited(id);
-    updateChrome(id);
-
-    if (hooks[id] && hooks[id].enter) hooks[id].enter();
-    if (!opts.silent) {
-      setTimeout(playNarasi, 420);
+    for (const sel in map) {
+      document.querySelectorAll(sel).forEach(el => { el.innerHTML = iconSVG(map[sel], 17); });
     }
   }
 
-  function narrateCurrent() {
-    /* tombol narasi: pada galeri & eksperimen, jelaskan objek/percobaan saat ini */
-    if (current === 'p03' && typeof Galeri !== 'undefined') { Galeri.narrateObject(); return; }
-    if (current === 'p08' && typeof Eksperimen !== 'undefined') { Eksperimen.narrateCurrent(); return; }
-    playNarasi();
-  }
+  function boot() {
+    fillIcons();
+    initRotateOverlay();   /* Revisi 19: overlay miringkan HP saat layar berdiri */
+    const startBtn0 = document.getElementById('bootStart');
+    startBtn0.innerHTML = iconSVG('rocket', 20) + '<span>MULAI MISI!</span>';
+    wireUI();
+    /* Revisi 12: hidupkan latar 3D pembuka (Bumi-Bulan-Matahari beranimasi) */
+    try { if (typeof BootScene !== 'undefined') BootScene.start(); } catch (e) { /* tanpa latar pun tetap jalan */ }
 
-  function init() {
-    document.querySelectorAll('[data-nav]').forEach(el => {
-      const id = el.dataset.nav;
-      if (!id) return;
-      el.addEventListener('click', () => { go(id); });
+    /* animasi progres muat */
+    const fill = document.getElementById('bootFill');
+    const sub = document.getElementById('bootSub');
+    const startBtn = document.getElementById('bootStart');
+    let p = 0;
+    const iv = setInterval(() => {
+      p = Math.min(88, p + 4 + Math.random() * 7);
+      fill.style.width = p + '%';
+      sub.textContent = 'Menyiapkan laboratorium maya… ' + Math.round(p) + '%';
+      if (p >= 88) clearInterval(iv);
+    }, 90);
+
+    Promise.all([
+      (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(),
+      new Promise(r => setTimeout(r, 900))
+    ]).then(() => {
+      clearInterval(iv);
+      /* bangun scene hub di belakang layar */
+      try { Hub.init(); } catch (e) { console.error(e); }
+      fill.style.width = '100%';
+      sub.textContent = 'Siap meluncur!';
+      startBtn.classList.add('show');
     });
-    document.getElementById('sbLogo').addEventListener('click', () => go('p01'));
+
+    startBtn.addEventListener('click', () => {
+      AudioSys.unlock();
+      AudioSys.play('sweep');
+      document.getElementById('bootLoader').classList.add('hide');
+      setTimeout(() => { document.getElementById('bootLoader').remove(); }, 650);
+      /* hentikan latar 3D pembuka agar perangkat tidak terbebani */
+      try { if (typeof BootScene !== 'undefined') BootScene.stop(); } catch (e) { }
+      start();            /* masuk hub (latar belakang modal) */
+      /* Revisi 18: bila ada progres tersimpan, tawarkan lanjut atau mulai dari nol */
+      if (hasSavedProgress()) { showResume(); Narasi.play('p02_resume'); }
+      else { showTujuan(); Narasi.play('p01_tujuan'); }
+    });
+    /* setelah "Mulai dari awal" halaman dimuat ulang — langsung masuk tanpa menekan tombol lagi */
+    try {
+      if (sessionStorage.getItem('misa_autostart')) {
+        sessionStorage.removeItem('misa_autostart');
+        const t = setInterval(() => { if (startBtn.classList.contains('show')) { clearInterval(t); startBtn.click(); } }, 150);
+      }
+    } catch (e) { /* abaikan */ }
   }
 
-  return { register, setNarration, setNarration2, go, init, narrateCurrent, get current() { return current; } };
+  function hasSavedProgress() {
+    try {
+      const prog = Store.getProgress();
+      const adaMisi = ['s1', 's2', 's3'].some(k => prog[k].done
+        || (prog[k].inv.exp || []).some(Boolean) || (prog[k].inv.ans || []).some(Boolean));
+      const j = Store.getJournal();
+      return adaMisi || !!(j && j.events && j.events.length);
+    } catch (e) { return false; }
+  }
+
+  function showResume() {
+    const prog = Store.getProgress();
+    const selesai = ['s1', 's2', 's3'].reduce((n, k) => n + (prog[k].inv.ans || []).filter(Boolean).length, 0);
+    const root = document.getElementById('modalRoot');
+    root.innerHTML = `
+      <div class="modal misi-modal resume-modal">
+        <div class="misi-tag green">${iconSVG('rocket', 18)} SELAMAT DATANG KEMBALI</div>
+        <h3>Lanjutkan misi sebelumnya?</h3>
+        <p class="misi-sub">Progres tersimpan: <b>${selesai} dari 9 misi</b> sudah kamu selesaikan. Pilih salah satu:</p>
+        <div class="resume-actions">
+          <button class="btn primary" id="resumeContinue">${iconSVG('play', 17)}<span>Lanjutkan Misi Sebelumnya</span></button>
+          <button class="btn danger" id="resumeFresh">${iconSVG('reset', 17)}<span>Mulai Misi dari Awal (0)</span></button>
+        </div>
+      </div>`;
+    root.classList.add('open');
+    root.setAttribute('aria-hidden', 'false');
+    root.querySelector('#resumeContinue').addEventListener('click', () => {
+      AudioSys.play('sweep');
+      Panels.closeModal();
+    });
+    root.querySelector('#resumeFresh').addEventListener('click', () => {
+      confirmBox('Mulai dari awal?', 'Semua progres misi, jurnal, dan refleksi akan dikosongkan. Pengaturan suara tetap dipertahankan.', () => {
+        const settings = Store.getSettings();
+        Store.resetAll();
+        Store.saveSettings(settings);
+        try { sessionStorage.setItem('misa_autostart', '1'); } catch (e) { }
+        location.reload();
+      }, showResume);
+    });
+  }
+
+  function start() {
+    mode = 'hub';
+    Hub.cb.onArriveStation = arriveStation;
+    Hub.cb.onArriveShip = arriveShip;
+    Hub.cb.onShipLocked = () => {
+      AudioSys.play('wrong');
+      const n = ['s1', 's2', 's3'].filter(k => Store.getProgress()[k].done).length;
+      toast(`Kapal induk masih TERKUNCI. Selesaikan 3 misi penyelidikan dulu (${n}/3).`, 'warn');
+    };
+    const prog = Store.getProgress();
+    if (prog.s1.done && prog.s2.done && prog.s3.done) Hub.setShipUnlocked(true);
+    Hub.enter();
+  }
+
+  /* =================== WIRING UI =================== */
+  function wireUI() {
+    /* tombol HUD */
+    document.getElementById('btnTentang').addEventListener('click', () => {
+      AudioSys.play('pop'); Panels.openTentang();
+    });
+    document.getElementById('btnSaku').addEventListener('click', () => {
+      AudioSys.play('pop'); Panels.openSaku();
+    });
+    document.getElementById('btnHelp').addEventListener('click', () => {
+      AudioSys.play('pop'); openHelp();
+    });
+    document.getElementById('btnResetMissions').addEventListener('click', () => {
+      confirmBox('Reset seluruh misi?', 'Semua progres ketiga stasiun, jurnal, dan refleksi akan dikosongkan. Pengaturan suara tetap dipertahankan. Lanjutkan?', () => {
+        const settings = Store.getSettings();
+        Store.resetAll();
+        Store.saveSettings(settings);
+        location.reload();
+      });
+    });
+
+    /* Revisi 13: musik & efek suara digabung dalam satu tombol popover.
+       Revisi 19: popover kini memuat volume Narasi / Musik Latar / Efek Suara. */
+    const audioBtn = document.getElementById('btnAudio');
+    const audioPop = document.getElementById('audioPop');
+    function syncAudioUI() {
+      const st = Store.getSettings();
+      const pct = v => Math.round((v != null ? v : 1) * 100) + '%';
+      const setSlider = (id, v, valId) => {
+        const r = document.getElementById(id);
+        if (r) r.value = (v != null ? v : 1);
+        const o = document.getElementById(valId);
+        if (o) o.textContent = pct(v);
+      };
+      setSlider('volNarasi', st.narasi, 'volNarasiVal');
+      setSlider('volMusic', st.music, 'volMusicVal');
+      setSlider('volSfx', st.sfx, 'volSfxVal');
+      const mEl = document.getElementById('musicState');
+      const sEl = document.getElementById('sfxState');
+      const nEl = document.getElementById('narasiState');
+      const bM = document.getElementById('btnMusic');
+      const bS = document.getElementById('btnSfx');
+      const bN = document.getElementById('btnNarasi');
+      if (mEl) { mEl.textContent = st.musicOn ? 'NYALA' : 'MATI'; mEl.classList.toggle('off', !st.musicOn); }
+      if (sEl) { sEl.textContent = st.sfxOn ? 'NYALA' : 'MATI'; sEl.classList.toggle('off', !st.sfxOn); }
+      if (nEl) { nEl.textContent = st.narasiOn !== false ? 'NYALA' : 'MATI'; nEl.classList.toggle('off', st.narasiOn === false); }
+      const mB = document.getElementById('musicStateBtn');
+      const sB = document.getElementById('sfxStateBtn');
+      const nB = document.getElementById('narasiOn');
+      if (mB) { mB.textContent = st.musicOn ? 'NYALA' : 'MATI'; mB.classList.toggle('off', !st.musicOn); }
+      if (sB) { sB.textContent = st.sfxOn ? 'NYALA' : 'MATI'; sB.classList.toggle('off', !st.sfxOn); }
+      if (nB) { nB.textContent = st.narasiOn !== false ? 'NYALA' : 'MATI'; nB.classList.toggle('off', st.narasiOn === false); }
+      if (bM) bM.classList.toggle('off', !st.musicOn);
+      if (bS) bS.classList.toggle('off', !st.sfxOn);
+      if (bN) bN.classList.toggle('off', st.narasiOn === false);
+      if (audioBtn) audioBtn.classList.toggle('off', !st.musicOn && !st.sfxOn && st.narasiOn === false);
+    }
+    if (audioBtn) audioBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = audioPop.hasAttribute('hidden');
+      if (open) audioPop.removeAttribute('hidden'); else audioPop.setAttribute('hidden', '');
+      audioBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      AudioSys.play('click');
+    });
+    document.addEventListener('click', e => {
+      if (audioPop && !audioPop.hasAttribute('hidden') &&
+          !e.target.closest('.audio-wrap')) audioPop.setAttribute('hidden', '');
+    });
+    /* Revisi 19: tombol narasi — nyala/matikan + putar ulang narasi terakhir */
+    const btnNarasiToggle = document.getElementById('btnNarasi');
+    if (btnNarasiToggle) btnNarasiToggle.addEventListener('click', () => {
+      const on = Narasi.toggle();
+      toast(on ? 'Narasi pemandu menyala' : 'Narasi pemandu dimatikan', 'info');
+      syncAudioUI();
+      AudioSys.play('click');
+    });
+    const btnNarasiReplay = document.getElementById('btnNarasiReplay');
+    if (btnNarasiReplay) btnNarasiReplay.addEventListener('click', () => {
+      AudioSys.play('click');
+      if (Narasi.lastKey) { Narasi.replay(); toast('Memutar ulang narasi pemandu', 'info'); }
+      else toast('Belum ada narasi pada halaman ini', 'info');
+    });
+    /* Revisi 19: slider volume narasi / musik latar / efek suara */
+    const paintSlider = r => {
+      const v = +r.value;
+      r.style.setProperty('--fill', (v * 100) + '%');
+    };
+    const wireVolume = (sliderId, valId, apply) => {
+      const r = document.getElementById(sliderId);
+      if (!r) return;
+      paintSlider(r);
+      r.addEventListener('input', () => {
+        const v = Math.max(0, Math.min(1, +r.value));
+        const s = Store.getSettings();
+        apply(s, v);
+        Store.saveSettings(s);
+        const o = document.getElementById(valId);
+        if (o) o.textContent = Math.round(v * 100) + '%';
+        paintSlider(r);
+      });
+    };
+    wireVolume('volNarasi', 'volNarasiVal', (s, v) => { s.narasi = v; Narasi.setVolume(v); });
+    wireVolume('volMusic', 'volMusicVal', (s, v) => { s.music = v; AudioSys.applyMusic(); });
+    wireVolume('volSfx', 'volSfxVal', (s, v) => { s.sfx = v; AudioSys.setSfxVolume(v); });
+    document.getElementById('btnMusic').addEventListener('click', () => {
+      const on = AudioSys.toggleMusic();
+      toast(on ? 'Musik latar menyala' : 'Musik latar dimatikan', 'info');
+      syncAudioUI();
+      AudioSys.play('click');
+    });
+    document.getElementById('btnSfx').addEventListener('click', () => {
+      const on = AudioSys.toggleSfx();
+      syncAudioUI();
+      AudioSys.play('click');
+    });
+    document.getElementById('btnFull').addEventListener('click', () => {
+      AudioSys.play('click');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen && document.exitFullscreen();
+      }
+    });
+
+    /* status awal tombol suara (Revisi 13: popover gabungan) */
+    syncAudioUI();
+
+    /* zoom global (berlaku pada scene aktif) */
+    document.getElementById('zoomIn').addEventListener('click', () => {
+      const s = SceneMgr.scenes[SceneMgr.active];
+      if (s && s.controls) s.controls.zoomIn();
+      AudioSys.play('zoom');
+    });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      const s = SceneMgr.scenes[SceneMgr.active];
+      if (s && s.controls) s.controls.zoomOut();
+      AudioSys.play('zoom');
+    });
+
+    /* Revisi 17: zoom +/− di kotak pengamatan stasiun (kanan-bawah) —
+       menahan tombol = zoom terus-menerus. */
+    const stageZoom = (dir) => {
+      const s = SceneMgr.scenes[SceneMgr.active];
+      if (s && s.controls) { dir > 0 ? s.controls.zoomIn() : s.controls.zoomOut(); }
+    };
+    [['stageZoomIn', 1], ['stageZoomOut', -1]].forEach(([id, dir]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      let timer = null, hold = null;
+      const stop = () => { clearTimeout(hold); clearInterval(timer); hold = timer = null; };
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        stageZoom(dir); AudioSys.play('zoom');
+        hold = setTimeout(() => { timer = setInterval(() => stageZoom(dir), 90); }, 380);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stageZoom(dir); }
+      });
+    });
+
+    /* keluar stasiun */
+    document.getElementById('stnExit').addEventListener('click', () => {
+      AudioSys.play('click');
+      exitStation(false);
+    });
+
+    /* tutup modal saat klik latar (kecuali misi/tujuan wajib pilih aksi) */
+    document.getElementById('modalRoot').addEventListener('click', e => {
+      if (e.target.id !== 'modalRoot') return;
+      const modal = e.currentTarget.querySelector('.modal');
+      if (modal && (modal.classList.contains('misi-modal'))) return; /* wajib pilih aksi */
+      Panels.closeModal();
+    });
+
+    window.addEventListener('resize', () => SceneMgr.onResize());
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Escape') {
+        const root = document.getElementById('modalRoot');
+        if (root.classList.contains('open')) {
+          const m = root.querySelector('.modal');
+          if (m && m.classList.contains('misi-modal')) return;
+          Panels.closeModal();
+        } else if (mode === 'station') exitStation(false);
+      }
+    });
+  }
+
+  /* =================== REVISI 19: OVERLAY MIRINGKAN HP ===================
+     Aplikasi dirancang melebar (lanskap). Saat tab/HP dibuka dalam posisi
+     berdiri (portrait), tampilkan overlay "MIRINGKAN GADGETMU" dan hentikan
+     narasi; hilang otomatis begitu perangkat diputar mendatar. */
+  function initRotateOverlay() {
+    const ov = document.getElementById('rotateOverlay');
+    if (!ov) return;
+    const upd = () => {
+      const portrait = window.matchMedia('(orientation: portrait)').matches;
+      ov.classList.toggle('show', portrait);
+      document.body.classList.toggle('portrait-lock', portrait);
+      if (portrait) { Narasi.stop(); try { AudioSys.applyMusic(); } catch (e) { } }
+    };
+    upd();
+    window.addEventListener('resize', upd);
+    window.addEventListener('orientationchange', () => setTimeout(upd, 250));
+  }
+
+  function openHelp() {
+    const root = document.getElementById('modalRoot');
+    root.innerHTML = `
+      <div class="modal small">
+        <h3>${iconSVG('help')} Panduan Singkat</h3>
+        <div class="help-grid">
+          <div><b>Pilih stasiun:</b> Klik stasiun tujuan. Astronot akan berpindah otomatis.</div>
+          <div><b>Pilih tujuan:</b> klik salah satu stasiun / kapal induk</div>
+          <div><b>Putar pandangan:</b> seret kanvas dengan mouse kiri / 1 jari</div>
+          <div><b>Pan (geser pandangan):</b> drag tombol kanan, tahan Shift + drag, atau geser 2 jari bersamaan</div>
+          <div><b>Zoom:</b> scroll, cubit dua jari, atau tombol + / −</div>
+          <div><b>Alur misi:</b> Kartu Misi → Daftar Penyelidikan (lakukan eksperimennya dulu, lalu jawab soalnya)</div>
+          <div><b>Daftar Penyelidikan:</b> lakukan eksperimen di lab supaya langkahnya menyala — soalnya terbuka setelah eksperimen selesai</div>
+          <div><b>Hadiah:</b> selesaikan 3 stasiun untuk membuka Kapal Induk Refleksi</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="helpOk">${iconSVG('check', 17)}<span>Mengerti, Peneliti Muda!</span></button>
+        </div>
+      </div>`;
+    root.classList.add('open');
+    root.querySelector('#helpOk').addEventListener('click', Panels.closeModal);
+  }
+
+  /* =================== API =================== */
+  return {
+    boot, toast, confirm: confirmBox, notifyDone,
+    get mode() { return mode; }
+  };
 })();
+
+window.addEventListener('DOMContentLoaded', () => {
+  try { App.boot(); } catch (e) {
+    console.error(e);
+    const el = document.getElementById('bootSub');
+    if (el) el.textContent = 'Terjadi kendala saat memuat. Coba muat ulang halaman.';
+  }
+});

@@ -1,8 +1,9 @@
 /* ============================================================
-   LABORATORIUM MAYA IPAS — lab3d.js
-   Utilitas 3D bersama: manajer scene per halaman, kontrol orbit
-   (seret-putar + zoom sentuh/roda), tekstur planet, bintang,
-   label sprite, dan helper koordinat lat/lon.
+   OTABUMI 3D — MISI ASTRONOT JAGAT RAYA — lab3d.js
+   Utilitas 3D bersama: manajer scene, kontrol orbit lengkap
+   (DRAG-ROTATE 360°, PAN klik-kanan/2-jari/Shift, ZOOM roda/
+   cubit/tombol — semua dengan damping halus), tekstur planet
+   tersemat, bintang, label sprite, dan helper lat/lon.
    ============================================================ */
 'use strict';
 
@@ -10,7 +11,6 @@
 const SceneMgr = (() => {
   const scenes = {};      /* id -> objek scene */
   let activeId = null;
-  let stageScale = 1;
 
   function ensure(id) {
     if (scenes[id]) return scenes[id];
@@ -18,6 +18,7 @@ const SceneMgr = (() => {
     if (!canvas || !window.THREE) return null;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(1);
+    renderer.setClearColor(0x000000, 0);
     const s = build(id, canvas, renderer);
     scenes[id] = s;
     resizeOne(id);
@@ -26,10 +27,11 @@ const SceneMgr = (() => {
 
   function build(id, canvas, renderer) {
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 4000);
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 6000);
     const s = {
       id, canvas, renderer, scene, camera,
-      controls: null, tick: null, raf: null, last: 0, running: false
+      controls: null, tick: null, afterRender: null,
+      raf: null, last: 0, running: false, built: false
     };
     s.start = () => {
       if (s.running) return;
@@ -41,6 +43,7 @@ const SceneMgr = (() => {
         if (s.tick) s.tick(dt, now / 1000);
         if (s.controls) s.controls.update();
         renderer.render(scene, camera);
+        if (s.afterRender) s.afterRender(dt);
         s.raf = requestAnimationFrame(loop);
       };
       s.raf = requestAnimationFrame(loop);
@@ -59,35 +62,32 @@ const SceneMgr = (() => {
     const hold = s.canvas.parentElement;
     if (!hold) return;
     const w = Math.max(2, hold.clientWidth), h = Math.max(2, hold.clientHeight);
-    const dpr = Math.min(2, (window.devicePixelRatio || 1) * Math.max(stageScale, 0.5));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     s.renderer.setPixelRatio(dpr);
     s.renderer.setSize(w, h, false);
     s.camera.aspect = w / h;
     s.camera.updateProjectionMatrix();
   }
 
-  function onResize(scale) {
-    if (scale) stageScale = scale;
+  function onResize() {
     for (const id in scenes) resizeOne(id);
   }
 
   function setActive(id) {
     if (activeId === id) return;
     for (const sid in scenes) {
-      const s = scenes[sid];
-      if (s.page !== id) s.stop();
+      if (sid !== id) scenes[sid].stop();
     }
     activeId = id;
     const s = ensure(id);
-    if (s) { resizeOne(id); s.start(); }
+    if (s) { resizeOne(id); if (!s.running) s.start(); }
+    return s;
   }
 
-  /* Halaman mendaftarkan pembangun scene-nya saat pertama masuk.
-     page: id halaman pemilik (untuk sub-scene seperti eksperimen). */
-  function mount(id, makeFn, page) {
+  /* Halaman mendaftarkan pembangun scene-nya saat pertama masuk. */
+  function mount(id, makeFn) {
     const s = ensure(id);
     if (s && !s.built && makeFn) {
-      s.page = page || id;
       makeFn(s);
       s.built = true;
       resizeOne(id);
@@ -98,7 +98,11 @@ const SceneMgr = (() => {
   return { setActive, mount, onResize, resizeOne, get active() { return activeId; }, scenes };
 })();
 
-/* ---------------- Kontrol orbit sederhana ---------------- */
+/* ---------------- Kontrol orbit LENGKAP ----------------
+   - DRAG kiri / 1 jari        : putar sudut pandang 360°
+   - PAN: drag kanan / Shift+drag / geser 2 jari bersama : menggeser titik pandang
+   - ZOOM: roda / cubit 2 jari / tombol + −
+   - damping halus di semua sumbu, flyTo sinematik.       */
 class OrbitCam {
   constructor(camera, canvas, opts = {}) {
     this.cam = camera;
@@ -108,19 +112,24 @@ class OrbitCam {
     this.phi = opts.phi != null ? opts.phi : 1.05;                /* polar */
     this.dist = opts.dist || 300;
     this.minDist = opts.minDist || 40;
-    this.maxDist = opts.maxDist || 1200;
-    this.minPhi = opts.minPhi != null ? opts.minPhi : 0.12;
-    this.maxPhi = opts.maxPhi != null ? opts.maxPhi : Math.PI - 0.12;
+    this.maxDist = opts.maxDist || 1600;
+    this.minPhi = opts.minPhi != null ? opts.minPhi : 0.10;
+    this.maxPhi = opts.maxPhi != null ? opts.maxPhi : Math.PI - 0.10;
     this.rotSpeed = opts.rotSpeed != null ? opts.rotSpeed : 0.0052;
     this.zoomStep = opts.zoomStep != null ? opts.zoomStep : 0.0016;
+    this.panSpeed = opts.panSpeed != null ? opts.panSpeed : 1.15;  /* pengali pan */
+    this.panEnabled = opts.panEnabled !== false;
     this.enabled = true;
     this.autoRotate = 0;          /* radian per detik */
 
     /* nilai halus (damping) */
     this._cth = this.theta; this._cph = this.phi; this._cd = this.dist;
+    this._ctx = this.target.x; this._cty = this.target.y; this._ctz = this.target.z;
 
     this._ptrs = new Map();
     this._pinch = null;
+    this._panMid = null;         /* titik tengah 2 jari (untuk pan sentuh) */
+    this._mode = null;           /* 'rotate' | 'pan' */
 
     canvas.addEventListener('pointerdown', e => this._down(e));
     canvas.addEventListener('pointermove', e => this._move(e));
@@ -128,22 +137,44 @@ class OrbitCam {
     canvas.addEventListener('pointercancel', e => this._up(e));
     canvas.addEventListener('pointerleave', e => this._up(e));
     canvas.addEventListener('wheel', e => this._wheel(e), { passive: false });
+    canvas.addEventListener('contextmenu', e => e.preventDefault()); /* drag kanan utk PAN */
+    canvas.addEventListener('dblclick', e => this._dbl(e));
     canvas.style.touchAction = 'none';
   }
+
+  _panWanted(e) {
+    return this.panEnabled && (e.button === 2 || e.buttons === 2 || e.shiftKey);
+  }
+
   _down(e) {
     if (!this.enabled) return;
-    this._ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    this._ptrs.set(e.pointerId, {
+      x: e.clientX, y: e.clientY,
+      pan: this._panWanted(e),
+      n: 0
+    });
+    if (this._ptrs.size === 2) {
+      const pts = [...this._ptrs.values()];
+      this._pinch = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      this._panMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    }
     this.canvas.setPointerCapture && this.canvas.setPointerCapture(e.pointerId);
   }
+
   _move(e) {
     if (!this.enabled || !this._ptrs.has(e.pointerId)) return;
     const p = this._ptrs.get(e.pointerId);
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
+
     if (this._ptrs.size === 1) {
-      this.theta -= dx * this.rotSpeed;
-      this.phi = Math.max(this.minPhi, Math.min(this.maxPhi, this.phi - dy * this.rotSpeed));
+      if (p.pan) this._pan(dx, dy);
+      else {
+        this.theta -= dx * this.rotSpeed;
+        this.phi = Math.max(this.minPhi, Math.min(this.maxPhi, this.phi - dy * this.rotSpeed));
+      }
     } else if (this._ptrs.size === 2) {
+      /* dua jari: cubit = zoom, geser bersama = PAN */
       const pts = [...this._ptrs.values()];
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (this._pinch != null && d > 0) {
@@ -151,34 +182,71 @@ class OrbitCam {
         this.dist = Math.max(this.minDist, Math.min(this.maxDist, this.dist * f));
       }
       this._pinch = d;
+      if (this.panEnabled && this._panMid) {
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        this._pan(mid.x - this._panMid.x, mid.y - this._panMid.y);
+        this._panMid = mid;
+      }
     }
   }
+
   _up(e) {
     this._ptrs.delete(e.pointerId);
-    if (this._ptrs.size < 2) this._pinch = null;
+    if (this._ptrs.size < 2) { this._pinch = null; this._panMid = null; }
   }
+
   _wheel(e) {
     if (!this.enabled) return;
     e.preventDefault();
     const f = 1 + (e.deltaY > 0 ? 1 : -1) * 0.11;
     this.dist = Math.max(this.minDist, Math.min(this.maxDist, this.dist * f));
   }
+
+  /* PAN: geser target sejajar bidang layar (kanan/kiri + atas/bawah) */
+  _pan(dx, dy) {
+    const k = this.dist * 0.0016 * this.panSpeed;
+    /* basis vektor layar pada koordinat bola kamera */
+    const sp = Math.sin(this.phi), cp = Math.cos(this.phi);
+    /* vektor "kanan layar" di bidang XZ relatif theta */
+    const rightX = Math.cos(this.theta), rightZ = -Math.sin(this.theta);
+    let mx = -dx * k * rightX;
+    let mz = -dx * k * rightZ;
+    /* batasi pan vertikal: geser sepanjang sumbu-Y dunia sederhana */
+    let my = dy * k * (cp >= 0 ? 1 : -1);
+    this.target.x += mx;
+    this.target.z += mz;
+    this.target.y += my;
+  }
+
+  /* klik ganda: kembalikan fokus ke target utama (jika terkunci) */
+  _dbl(e) {
+    if (!this.enabled) return;
+    if (this.onDblFocus) this.onDblFocus(e);
+  }
+
+  /* Tombol zoom + / − (ramah papan interaktif) */
+  zoomIn()  { this.dist = Math.max(this.minDist, this.dist * 0.82); }
+  zoomOut() { this.dist = Math.min(this.maxDist, this.dist * 1.22); }
+
   update() {
-    const k = 0.14;
+    const k = 0.12;
     this._cth += (this.theta - this._cth) * k;
     this._cph += (this.phi - this._cph) * k;
     this._cd += (this.dist - this._cd) * k;
+    this._ctx += (this.target.x - this._ctx) * k;
+    this._cty += (this.target.y - this._cty) * k;
+    this._ctz += (this.target.z - this._ctz) * k;
     if (this.autoRotate && this._ptrs.size === 0) {
       this.theta += this.autoRotate * 0.016;
       this._cth = this.theta;
     }
     const sp = Math.sin(this._cph), cp = Math.cos(this._cph);
     this.cam.position.set(
-      this.target.x + this._cd * sp * Math.sin(this._cth),
-      this.target.y + this._cd * cp,
-      this.target.z + this._cd * sp * Math.cos(this._cth)
+      this._ctx + this._cd * sp * Math.sin(this._cth),
+      this._cty + this._cd * cp,
+      this._ctz + this._cd * sp * Math.cos(this._cth)
     );
-    this.cam.lookAt(this.target);
+    this.cam.lookAt(this._ctx, this._cty, this._ctz);
   }
   flyTo(opts) {
     if (opts.dist != null) this.dist = Math.max(this.minDist, Math.min(this.maxDist, opts.dist));
@@ -186,54 +254,117 @@ class OrbitCam {
     if (opts.phi != null) this.phi = Math.max(this.minPhi, Math.min(this.maxPhi, opts.phi));
     if (opts.target) this.target.copy(opts.target);
   }
+  get pos() { return this.cam.position; }
 }
 
 /* ---------------- Tekstur planet ---------------- */
 const TEX = {};
-/* Tekstur tersemat (texture_data.js) dipakai lebih dulu supaya bola
-   SELALU berwarna walau berkas PNG tidak terbaca (mis. dibuka langsung
-   dari dalam ZIP). Jika data URI pun gagal, material memakai warna
-   cadangan sehingga bola tetap terlihat, bukan hitam polos. */
+/* Revisi 12 — strategi pemuatan tekstur:
+   1) MUAT DARI FILE assets/img/textures/*.png terlebih dahulu (ringan).
+   2) Bila berkas gagal dimuat (dibuka via file:// — diblokir kebijakan
+      CORS; atau ekstraksi ZIP tidak lengkap), PERBAIKI tekstur yang sama
+      di tempat dengan data URI base64 dari texture_data.js.
+      (Revisi 10 punya dua cacat: fallback dimuat ke objek tekstur baru
+      yang lalu dibuang, dan panggilan loadTex berikutnya menerima cache
+      gagal tanpa callback — bola jadi polos permanen.)
+   3) Bila texture_data.js belum termuat saat kegagalan terjadi,
+      permintaan dicatat PENDING dan otomatis diulang begitu skripnya
+      tersedia (hook di ujung texture_data.js). */
+
+/* antrean callback per tekstur — dipanggil saat tekstur benar-benar siap */
+function texFlush(t) {
+  const cbs = t.__cbs || [];
+  t.__cbs = [];
+  cbs.forEach(fn => { try { fn(t); } catch (e) { /* abaikan */ } });
+}
+function texRegister(t, cb) {
+  if (!cb) return;
+  if (t.image && t.image.width) { cb(t); return; }
+  (t.__cbs = t.__cbs || []).push(cb);
+}
+
+/* perbaiki tekstur gagal dgn data URI tersemat (menimpa image di tempat) */
+function texRepairFromData(name) {
+  const t = TEX[name];
+  if (!t) return false;
+  if (t.image && t.image.width) return true; /* sudah baik */
+  const src = (typeof TEX_DATA !== 'undefined' && TEX_DATA[name]) ? TEX_DATA[name] : null;
+  if (!src) return false;
+  new THREE.TextureLoader().load(src, ok => {
+    if (t.image && t.image.width) return; /* sudah diperbaiki */
+    t.image = ok.image;
+    t.needsUpdate = true;
+    t.anisotropy = 4;
+    texFlush(t);
+  }, undefined, () => { /* biarkan polos */ });
+  return true;
+}
+
+const TEX_PENDING = [];
+function texRetryPending() {
+  if (!TEX_PENDING.length) return;
+  const list = TEX_PENDING.splice(0, TEX_PENDING.length);
+  list.forEach(name => { if (!texRepairFromData(name)) TEX_PENDING.push(name); });
+}
+function texLoadFallbackScript() {
+  /* muat texture_data.js SEKARANG bila belum ada (sekali saja) */
+  if (texLoadFallbackScript.done) return;
+  texLoadFallbackScript.done = true;
+  if (typeof TEX_DATA !== 'undefined') { texRetryPending(); return; }
+  if (!document.querySelector('script[data-texture-fallback]')) {
+    const s = document.createElement('script');
+    s.src = 'js/texture_data.js';
+    s.setAttribute('data-texture-fallback', '1');
+    document.body.appendChild(s);
+  }
+}
 function loadTex(name, cb) {
-  if (TEX[name]) return TEX[name];
-  const src = (typeof TEX_DATA !== 'undefined' && TEX_DATA[name])
-    ? TEX_DATA[name]
-    : 'assets/img/textures/' + name;
-  const t = new THREE.TextureLoader().load(src, cb);
-  t.anisotropy = 4;
+  let t = TEX[name];
+  if (t) { texRegister(t, cb); return t; }
+  t = new THREE.TextureLoader().load('assets/img/textures/' + name, () => {
+    t.anisotropy = 4;
+    texFlush(t);
+  }, undefined, () => {
+    /* gagal memuat berkas -> perbaiki dari data URI; bila data URI
+       belum tersedia, catat pending & muat skrip fallbacknya segera */
+    t.image = null;
+    if (!texRepairFromData(name)) {
+      TEX_PENDING.push(name);
+      texLoadFallbackScript();
+    }
+  });
   TEX[name] = t;
+  texRegister(t, cb);
   return t;
 }
 
-/* Pasang tekstur dengan aman: material mulai sebagai warna cadangan;
-   begitu tekstur termuat, peta dipasang dan warna menjadi putih
-   (tekstur tampak asli). Bila tekstur gagal termuat, warna cadangan
-   tetap dipakai sehingga bola tidak pernah tampak hitam polos. */
+/* Pasang tekstur dengan aman: mulai dari warna cadangan; begitu tekstur
+   termuat, peta dipasang dan warna menjadi putih (tekstur tampak asli). */
 function applyTexSafe(mat, name, fallbackHex) {
   mat.color = new THREE.Color(fallbackHex);
+  /* Revisi 12: `t` harus dideklarasikan sebelum callback dibuat —
+     loadTex kini dapat memanggil callback secara SINKRON saat tekstur
+     sudah siap, dan closure `const t = loadTex(...)` lama melempar
+     "Cannot access before initialization" (TDZ) yang tertelan try,
+     sehingga peta tak pernah terpasang (bola polos). */
+  let t;
+  const pasang = () => {
+    if (!t || !t.image || !t.image.width) return;
+    mat.map = t;
+    mat.color.setHex(0xffffff);
+    mat.needsUpdate = true;
+  };
   try {
-    const t = loadTex(name, () => {
-      mat.map = t;
-      mat.color.setHex(0xffffff);
-      mat.needsUpdate = true;
-    });
-    /* tekstur sudah termuat (dari cache panggilan sebelumnya) */
-    if (t.image && t.image.width) {
-      mat.map = t;
-      mat.color.setHex(0xffffff);
-    }
+    t = loadTex(name, pasang);
+    pasang();
   } catch (e) { /* tetap warna cadangan */ }
   return mat;
 }
 
 function makeEarth(radius, opts = {}) {
-  const mat = new THREE.MeshPhongMaterial({
-    shininess: 6,
-    specular: new THREE.Color(0x1a3a5f)
-  });
+  const mat = new THREE.MeshPhongMaterial({ shininess: 6, specular: new THREE.Color(0x1a3a5f) });
   applyTexSafe(mat, opts.zones ? 'earth_zones.png' : 'earth_day.png', 0x2f7fd0);
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
-  return mesh;
+  return new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
 }
 
 function makeMoon(radius) {
@@ -242,20 +373,10 @@ function makeMoon(radius) {
   return new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 24), mat);
 }
 
-/* Planet bertekstur (mercury/venus/mars/jupiter/saturn/uranus/neptune). */
-function makePlanet(radius, texName, opts = {}) {
-  const mat = new THREE.MeshPhongMaterial({
-    shininess: opts.shininess != null ? opts.shininess : 4
-  });
-  applyTexSafe(mat, texName + '.png', opts.fallback != null ? opts.fallback : 0x9aa8b8);
-  return new THREE.Mesh(new THREE.SphereGeometry(radius, 40, 28), mat);
-}
-
 function makeSun(radius) {
   const mat = new THREE.MeshBasicMaterial();
   applyTexSafe(mat, 'sun.png', 0xffd53e);
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
-  return mesh;
+  return new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
 }
 
 function makeGlow(scale, color = 0xffd27a, opacity = 0.9) {
@@ -270,8 +391,25 @@ function makeGlow(scale, color = 0xffd27a, opacity = 0.9) {
 }
 
 /* ---------------- Bintang latar ---------------- */
-let _starGeo = null;
-function addStars(scene, count = 900, spread = 2600) {
+/* Tekstur bintang dibuat runtime (titik putih gradien) — tekstur
+   star.png bawaan referensi berwarna hitam sehingga tak terlihat. */
+function makeStarTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 64; cv.height = 64;
+  const c = cv.getContext('2d');
+  const g = c.createRadialGradient(32, 32, 0, 32, 32, 30);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.3, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.62, 'rgba(200,228,255,0.38)');
+  g.addColorStop(1, 'rgba(170,210,255,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(cv);
+  t.minFilter = THREE.LinearFilter;
+  return t;
+}
+
+function addStars(scene, count = 900, spread = 2600, color = 0xeaf6ff, size = 13) {
   const pts = [];
   for (let i = 0; i < count; i++) {
     const v = new THREE.Vector3().setFromSphericalCoords(
@@ -281,28 +419,21 @@ function addStars(scene, count = 900, spread = 2600) {
     );
     pts.push(v.x, v.y, v.z);
   }
-  if (!_starGeo) {
-    _starGeo = new THREE.BufferGeometry();
-    _starGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  } else {
-    _starGeo = _starGeo.clone();
-  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   const mat = new THREE.PointsMaterial({
-    map: loadTex('star.png'), color: 0xcfe6ff, size: 9,
+    map: makeStarTex(), color, size,
     transparent: true, opacity: .85, sizeAttenuation: true,
     blending: THREE.AdditiveBlending, depthWrite: false
   });
-  const points = new THREE.Points(_starGeo, mat);
+  const points = new THREE.Points(geo, mat);
   scene.add(points);
   return points;
 }
 
 /* ---------------- Label sprite ---------------- */
-/* Opts:
-   - fontSize: ukuran font pada kanvas tekstur (ketajaman)
-   - screenH: JIKA DIISI -> label berukuran tetap di layar (pecahan tinggi
-     kanvas, mis. 0.03 = 3% tinggi kanvas) sehingga terbaca pada jarak
-     pengamatan apa pun. Jika kosong -> ukuran dunia (skala lama). */
+/* screenH: jika diisi -> label berukuran tetap di layar (pecahan tinggi
+   kanvas) sehingga terbaca pada jarak pengamatan apa pun. */
 function makeLabel(text, opts = {}) {
   const fs = opts.fontSize || 42;
   const pad = 18;
@@ -350,9 +481,7 @@ function makeOrbitLine(points, color = 0x37e6ff, opacity = 0.5, dashed = true) {
   const geo = new THREE.BufferGeometry().setFromPoints(points);
   let mat;
   if (dashed) {
-    mat = new THREE.LineDashedMaterial({
-      color, transparent: true, opacity, dashSize: 14, gapSize: 9
-    });
+    mat = new THREE.LineDashedMaterial({ color, transparent: true, opacity, dashSize: 14, gapSize: 9 });
   } else {
     mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
   }
@@ -406,3 +535,8 @@ function labLights(scene, opts = {}) {
   scene.add(sun);
   return { amb, sun };
 }
+
+/* ---------------- Easing ---------------- */
+const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const clamp01 = t => Math.max(0, Math.min(1, t));

@@ -1,200 +1,242 @@
 /* ============================================================
-   LABORATORIUM MAYA IPAS — audio.js
-   Audio lokal: musik latar (audio/music/labspace.mp3),
-   efek suara (audio/sfx/*.wav), dan narasi (audio/narasi/*.mp3,
-   TTS AI suara Indonesia id-ID-ArdiNeural).
-   - Narasi memakai rekaman lokal; teks dinamis yang belum
-     terekam jatuh ke suara perangkat (Web Speech, prioritas
-     id-ID); bila tak tersedia, narasi senyap dan aplikasi
-     tetap berjalan.
-   - Narasi lama SELALU dihentikan saat narasi baru dimulai
-     atau saat berpindah halaman (tidak bertumpuk).
-   - Kontrol: mute, volume musik, efek, dan narasi.
+   OTABUMI 3D — audio.js
+   Audio 100% offline TANPA BERKAS: seluruh efek suara dan musik
+   latar disintesis langsung lewat Web Audio API (oscillator +
+   envelope), sehingga aplikasi tetap ringan dan tidak butuh
+   berkas .wav/.mp3 sama sekali.
+   API: unlock(), play(name), toggleMusic(), toggleSfx()
    ============================================================ */
 'use strict';
 
-/* ---------------- Narasi ---------------- */
-const Narrator = (() => {
-  let lastId = '', lastAt = 0, token = 0;
-  let narEl = null;
-  let onStartCb = null, onEndCb = null;
-  let rev = null;
-
-  function buildRev() {
-    if (rev || typeof NARASI_TEKS === 'undefined') return;
-    rev = {};
-    for (const id in NARASI_TEKS) rev[NARASI_TEKS[id]] = id;
-  }
-
-  function volNow() {
-    const st = (typeof Store !== 'undefined' && Store.getSettings) ? Store.getSettings() : {};
-    return st.narration == null ? 0.9 : st.narration;
-  }
-  function muted() {
-    const st = (typeof Store !== 'undefined' && Store.getSettings) ? Store.getSettings() : {};
-    return !!st.muted;
-  }
-
-  function playLocal(id, onOk, onDone) {
-    let ended = false;
-    const finish = fn => { if (!ended) { ended = true; if (fn) fn(); } };
-    try {
-      if (narEl) { try { narEl.pause(); } catch (e) { /* aman */ } narEl = null; }
-      const el = new Audio('audio/narasi/' + id + '.mp3');
-      el.preload = 'auto';
-      el.volume = Math.max(0, Math.min(1, volNow()));
-      narEl = el;
-      el.addEventListener('playing', onOk, { once: true });
-      const fin = () => { if (narEl === el) narEl = null; finish(onDone); };
-      el.addEventListener('ended', fin, { once: true });
-      el.addEventListener('error', fin, { once: true });
-      const p = el.play();
-      if (p && p.catch) p.catch(fin);
-    } catch (e) { finish(onDone); }
-  }
-
-  function onStart(fn) { onStartCb = typeof fn === 'function' ? fn : null; }
-  function onEnd(fn) { onEndCb = typeof fn === 'function' ? fn : null; }
-
-  function stopCurrent() {
-    if (narEl) { try { narEl.pause(); } catch (e) { /* aman */ } narEl = null; }
-    try {
-      const SS = window.speechSynthesis;
-      if (SS) SS.cancel();
-    } catch (e) { /* aman */ }
-  }
-
-  /* Ucapkan teks atau ID narasi yang sudah terekam. */
-  function speak(text, opts = {}) {
-    if (!text) return false;
-    if (muted() || volNow() <= 0.001) return false;
-    buildRev();
-    stopCurrent();
-    let id = null, isi = text;
-    if (typeof NARASI_TEKS !== 'undefined' && NARASI_TEKS[text]) { id = text; isi = NARASI_TEKS[text]; }
-    else if (rev && rev[text]) { id = rev[text]; isi = text; }
-    lastId = id || ('dyn:' + text); lastAt = Date.now();
-    const my = ++token;
-    const fireStart = () => {
-      if (my !== token) return;
-      if (onStartCb) onStartCb(lastId);
-      if (typeof opts.onstart === 'function') opts.onstart();
-    };
-    const fireEnd = () => {
-      if (my === token && onEndCb) onEndCb(lastId);
-      if (my === token && typeof opts.onend === 'function') opts.onend();
-    };
-    if (id) {
-      playLocal(id, fireStart, fireEnd);
-      return true;
-    }
-    return speakDynamic(isi, my, fireStart, fireEnd);
-  }
-
-  /* Narasi dinamis memakai suara perangkat (prioritas id-ID). */
-  function speakDynamic(text, my, fireStart, fireEnd) {
-    const SS = window.speechSynthesis;
-    if (!SS || typeof SpeechSynthesisUtterance === 'undefined') return false;
-    try {
-      SS.cancel();
-      const u = new SpeechSynthesisUtterance(String(text));
-      u.lang = 'id-ID';
-      u.volume = Math.max(0, Math.min(1, volNow()));
-      u.rate = 0.95; u.pitch = 1.03;
-      try {
-        const vs = SS.getVoices() || [];
-        const vok = vs.find(v => /^id([-_]|$)/i.test(v.lang)) || vs.find(v => /indonesia/i.test(v.name || ''));
-        if (vok) u.voice = vok;
-      } catch (e) { /* suara bawaan */ }
-      u.onstart = fireStart;
-      u.onend = fireEnd;
-      u.onerror = fireEnd;
-      SS.speak(u);
-      return true;
-    } catch (e) { return false; }
-  }
-
-  /* Terapkan volume narasi saat ini ke narasi yang sedang berbunyi
-     (dipanggil saat penggeser volume di pengaturan digeser). */
-  function applyVolume() {
-    const v = Math.max(0, Math.min(1, volNow()));
-    if (narEl) { try { narEl.volume = v; } catch (e) { /* aman */ } }
-  }
-
-  function stop() { token++; stopCurrent(); }
-  function isNarrating() { return !!narEl; }
-
-  return { speak, stop, onStart, onEnd, isNarrating, applyVolume };
-})();
-
-/* ---------------- Sistem audio (musik + efek) ---------------- */
 const AudioSys = (() => {
-  let music = null, musicOn = false;
-  const sfxCache = {};
+  let ctx = null;
+  let master = null, sfxGain = null, musGain = null;
+  let musicTimer = null, musicOn = false, sfxOn = true, unlocked = false;
+  let nextChordAt = 0, nextPluckAt = 0;
 
-  function init() {
-    const st = Store.getSettings();
-    applyVolumes(st);
+  function st() { return Store.getSettings(); }
+
+  /* ---------- konteks audio ---------- */
+  function ensureCtx() {
+    if (ctx) return true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.9;
+      master.connect(ctx.destination);
+      sfxGain = ctx.createGain();
+      sfxGain.gain.value = st().sfx != null ? st().sfx : 0.85;
+      sfxGain.connect(master);
+      musGain = ctx.createGain();
+      musGain.gain.value = 0;          /* dinaikkan halus saat musik aktif */
+      musGain.connect(master);
+      return true;
+    } catch (e) { ctx = null; return false; }
   }
 
-  /* Buka kunci audio (dipanggil dari gestur pertama pengguna). */
+  /* Buka kunci audio dari gestur pertama pengguna. */
   function unlock() {
+    unlocked = true;
+    if (!ensureCtx()) return;
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    applyMusic();
+    startScheduler();
+  }
+
+  /* ---------- mesin nada dasar ---------- */
+  function tone(freq, t0, dur, opts = {}) {
+    if (!ctx) return;
     try {
-      if (!music) {
-        music = new Audio('audio/music/labspace.mp3');
-        music.loop = true;
-        music.preload = 'auto';
-      }
-      const st = Store.getSettings();
-      music.volume = st.muted ? 0 : st.music;
-      if (st.music > 0.001 && !st.muted && !musicOn) {
-        const p = music.play();
-        musicOn = true;
-        if (p && p.catch) p.catch(() => { musicOn = false; });
-      }
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = opts.type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (opts.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.to), t0 + dur);
+      const v = (opts.vol != null ? opts.vol : 0.3);
+      const atk = opts.atk != null ? opts.atk : 0.006;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.001, v), t0 + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g);
+      g.connect(opts.dest || sfxGain);
+      o.start(t0);
+      o.stop(t0 + dur + 0.05);
     } catch (e) { /* aman */ }
   }
 
-  function applyVolumes(st) {
-    if (music) music.volume = st.muted ? 0 : st.music;
-    if (st.muted) { musicOn = false; try { if (music) music.pause(); } catch (e) { /* aman */ } }
-    else if (music && music.paused && st.music > 0.001) {
-      const p = music.play();
-      musicOn = true;
-      if (p && p.catch) p.catch(() => { musicOn = false; });
-    }
-  }
+  /* ---------- efek suara ---------- */
+  const N = { /* notasi frekuensi */
+    c4: 261.6, d4: 293.7, e4: 329.6, f4: 349.2, g4: 392.0, a4: 440.0, b4: 493.9,
+    c5: 523.3, d5: 587.3, e5: 659.3, g5: 784.0, a5: 880.0, c6: 1046.5, e6: 1318.5
+  };
 
   function play(name) {
     try {
-      const st = Store.getSettings();
-      if (st.muted || st.sfx <= 0.001) return;
-      let el = sfxCache[name];
-      if (!el) {
-        el = new Audio('audio/sfx/' + name + '.wav');
-        sfxCache[name] = el;
+      const s = st();
+      if (!s.sfxOn || s.sfx <= 0.001) return;
+      if (!ensureCtx()) return;
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      const t = ctx.currentTime + 0.01;
+      const v = Math.max(0.05, Math.min(1, s.sfx));
+      switch (name) {
+        case 'click':
+          tone(720, t, 0.07, { type: 'square', vol: 0.10 * v });
+          tone(1180, t + 0.035, 0.05, { type: 'sine', vol: 0.07 * v });
+          break;
+        case 'flip':
+          tone(340, t, 0.09, { type: 'triangle', vol: 0.16 * v, to: 640 });
+          break;
+        case 'pop':
+          tone(420, t, 0.16, { type: 'sine', vol: 0.26 * v, to: 900 });
+          break;
+        case 'zoom':
+          tone(540, t, 0.09, { type: 'sine', vol: 0.1 * v, to: 760 });
+          break;
+        case 'sweep':
+          tone(300, t, 0.42, { type: 'sawtooth', vol: 0.09 * v, to: 1200 });
+          tone(600, t + 0.05, 0.32, { type: 'sine', vol: 0.12 * v, to: 1500 });
+          break;
+        case 'move':
+          tone(240, t, 0.5, { type: 'sawtooth', vol: 0.07 * v, to: 720 });
+          break;
+        case 'correct':
+          tone(N.g4, t, 0.14, { type: 'triangle', vol: 0.24 * v });
+          tone(N.c5, t + 0.1, 0.22, { type: 'triangle', vol: 0.24 * v });
+          break;
+        case 'wrong':
+          tone(300, t, 0.22, { type: 'sawtooth', vol: 0.16 * v, to: 150 });
+          tone(150, t + 0.05, 0.26, { type: 'square', vol: 0.09 * v, to: 95 });
+          break;
+        case 'star':
+          tone(N.c5, t, 0.1, { type: 'sine', vol: 0.2 * v });
+          tone(N.e5, t + 0.07, 0.1, { type: 'sine', vol: 0.2 * v });
+          tone(N.g5, t + 0.14, 0.18, { type: 'sine', vol: 0.2 * v });
+          break;
+        case 'notify':
+          tone(N.e5, t, 0.3, { type: 'sine', vol: 0.16 * v });
+          tone(N.a5, t + 0.12, 0.4, { type: 'sine', vol: 0.12 * v });
+          break;
+        case 'save':
+          tone(N.a4, t, 0.16, { type: 'sine', vol: 0.18 * v });
+          tone(N.e6, t + 0.09, 0.3, { type: 'sine', vol: 0.13 * v });
+          break;
+        case 'victory': {
+          const mel = [[N.c5, 0], [N.e5, .12], [N.g5, .24], [N.c6, .36], [N.g5, .55], [N.c6, .7]];
+          mel.forEach(([f, d]) => tone(f, t + d, d < 0.5 ? 0.16 : 0.55, { type: 'triangle', vol: 0.24 * v }));
+          mel.forEach(([f, d]) => tone(f * 2, t + d, 0.1, { type: 'sine', vol: 0.07 * v }));
+          break;
+        }
+        default:
+          tone(660, t, 0.08, { type: 'sine', vol: 0.12 * v });
       }
-      el.volume = Math.max(0, Math.min(1, st.sfx));
-      try { el.currentTime = 0; } catch (e) { /* aman */ }
-      const p = el.play();
-      if (p && p.catch) p.catch(() => { /* aman */ });
     } catch (e) { /* aman */ }
   }
 
-  const getSettings = () => Store.getSettings();
-  function saveSettings(s) { Store.saveSettings(s); applyVolumes(s); }
-  function setMusic(v) { const s = Store.getSettings(); s.music = v; saveSettings(s); }
-  function setSfx(v) { const s = Store.getSettings(); s.sfx = v; saveSettings(s); }
-  function setNarration(v) {
-    const s = Store.getSettings(); s.narration = v; Store.saveSettings(s);
-    /* langsung terasa pada narasi yang sedang berbunyi */
-    if (typeof Narrator !== 'undefined' && Narrator.applyVolume) Narrator.applyVolume();
-  }
-  function toggleMute() {
-    const s = Store.getSettings(); s.muted = !s.muted; saveSettings(s);
-    if (s.muted) Narrator.stop();
-    return s.muted;
+  /* ---------- musik latar generatif (pad + petikan lembut) ---------- */
+  const CHORDS = [
+    [220.0, 261.6, 329.6],   /* A minor add */
+    [174.6, 220.0, 261.6],   /* F maj7-ish */
+    [196.0, 246.9, 293.7],   /* Gsus-ish */
+    [164.8, 196.0, 246.9]    /* E minor-ish */
+  ];
+  let chordIdx = 0;
+  const PENTA = [440.0, 523.3, 587.3, 659.3, 784.0, 880.0];
+
+  function padChord(when) {
+    if (!ctx || !musGain) return;
+    const dur = 8.5;
+    CHORDS[chordIdx % CHORDS.length].forEach((f, i) => {
+      try {
+        for (const det of [-2.2, 2.2]) {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 900;
+          o.type = 'triangle';
+          o.frequency.value = f + det;
+          g.gain.setValueAtTime(0.0001, when);
+          g.gain.exponentialRampToValueAtTime(0.028, when + 2.6);
+          g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+          o.connect(lp); lp.connect(g); g.connect(musGain);
+          o.start(when); o.stop(when + dur + 0.1);
+        }
+      } catch (e) { /* aman */ }
+    });
+    chordIdx++;
   }
 
-  return { init, unlock, play, getSettings, setMusic, setSfx, setNarration, toggleMute };
+  function pluck(when) {
+    if (!ctx || !musGain) return;
+    try {
+      const f = PENTA[Math.floor(Math.random() * PENTA.length)];
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(0.05, when + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 1.6);
+      o.connect(g); g.connect(musGain);
+      o.start(when); o.stop(when + 1.7);
+    } catch (e) { /* aman */ }
+  }
+
+  function startScheduler() {
+    if (musicTimer) return;
+    nextChordAt = ctx.currentTime + 0.1;
+    nextPluckAt = ctx.currentTime + 2.2;
+    musicTimer = setInterval(() => {
+      try {
+        if (!ctx || !musicOn || document.hidden) return;
+        const now = ctx.currentTime;
+        if (now + 0.6 > nextChordAt) {
+          padChord(Math.max(nextChordAt, now + 0.05));
+          nextChordAt = Math.max(nextChordAt, now + 0.05) + 7.6;
+        }
+        if (now + 0.4 > nextPluckAt) {
+          if (Math.random() < 0.66) pluck(now + 0.05);
+          nextPluckAt = now + 1.4 + Math.random() * 1.8;
+        }
+      } catch (e) { /* aman */ }
+    }, 300);
+  }
+
+  function applyMusic() {
+    if (!ensureCtx()) return;
+    const s = st();
+    const want = unlocked && s.musicOn && !document.hidden;
+    musicOn = !!want;
+    try {
+      if (musGain) {
+        const vol = s.music != null ? s.music : 0.4;
+        musGain.gain.cancelScheduledValues(ctx.currentTime);
+        musGain.gain.setTargetAtTime(want ? vol * 0.5 : 0, ctx.currentTime, want ? 1.4 : 0.6);
+      }
+      if (want) startScheduler();
+    } catch (e) { /* aman */ }
+  }
+
+  function toggleMusic() {
+    const s = st(); s.musicOn = !s.musicOn; Store.saveSettings(s); applyMusic();
+    if (s.musicOn && ctx && ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    return s.musicOn;
+  }
+  function toggleSfx() {
+    const s = st(); s.sfxOn = !s.sfxOn; Store.saveSettings(s);
+    return s.sfxOn;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    /* jeda musik saat tab tersembunyi agar hemat baterai chromebook */
+    applyMusic();
+  });
+
+  return { unlock, play, toggleMusic, toggleSfx, applyMusic,
+    /* Revisi 19: dipakai slider volume efek suara di popover pengaturan */
+    setSfxVolume(v) {
+      if (sfxGain && ctx) sfxGain.gain.value = Math.max(0, Math.min(1, v));
+    } };
 })();

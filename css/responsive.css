@@ -1,34 +1,126 @@
 /* ============================================================
-   LABORATORIUM MAYA IPAS — responsive.css
-   Panggung utama diskalakan app.js (fit stage) sehingga pas di
-   IFP, laptop, tablet, dan HP landscape. Berkas ini menangani
-   mode potret (minta putar perangkat), pointer kasar, dan
-   penyesuaian kecil layar sempit.
+   OTABUMI 3D — responsive.css
+   Adaptasi layar: laptop, chromebook, tablet, papan interaktif,
+   dan ponsel. Sisi panel stasiun menyusut → pindah ke bawah.
    ============================================================ */
 
-/* Mode potret pada layar kecil/sedang: minta pengguna memutar
-   perangkat (aplikasi dirancang untuk tampilan landscape). */
-@media (orientation:portrait) and (max-width:920px){
-  #rotateOverlay{display:flex}
+/* ---- Laptop / tablet landscape besar ---- */
+@media (max-width: 1280px) {
+  .stn-panel { width: 350px; }
+  .chip-wrap.wrap12 { grid-template-columns: repeat(6, 1fr); }
 }
 
-/* Pointer kasar (sentuhan IFP/tablet/HP): target lebih besar */
-@media (pointer:coarse){
-  .btn{padding:12px 20px}
-  .ctlbtn{width:44px;height:44px}
-  .sb-item{padding:9px 2px 7px}
-  .opt{padding:13px 16px}
-  .chip{padding:8px 14px}
-  input[type=range].sl{height:32px}
-  input[type=range].sl::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8px}
+@media (max-width: 1080px) {
+  .hud-btn-t { display: none; }
+  #btnSaku .hud-btn-t { display: inline; }
+  .stn-panel { width: 330px; padding: 11px 11px 22px; }
+  .fase-strip { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* Layar pendek landscape (HP): panggung tanpa bayangan tebal */
-@media (max-height:480px){
-  #stage{box-shadow:0 0 0 1px rgba(0,229,255,.14)}
+/* ---- Tablet portrait / layar sempit: panel pindah ke bawah ---- */
+@media (max-width: 920px) {
+  .stn-body { flex-direction: column; }
+  .stn-stage { flex: none; height: 46vh; min-height: 300px; }
+  .stn-panel {
+    width: 100%; flex: 1;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .clock-overlay { top: 8px; }
+  .zrow { gap: 6px; }
+  .zcol { width: clamp(120px, 28vw, 220px); padding: 6px; }
+  .djam { font-size: clamp(16px, 2.6vw, 22px); }
+  .lok-overlay { max-width: 214px; gap: 5px; bottom: 34px; }
+  .lok-grid { grid-template-columns: repeat(3, 1fr); }
+  .lok-cell { font-size: 10.5px; padding: 4px 5px; }
+  .lok-cell b { font-size: 11.5px; }
+  .tele-frame { top: 10px; right: 10px; width: clamp(104px, 24vw, 160px); height: clamp(104px, 24vw, 160px); }
+  .hint-chip { font-size: 11.5px; padding: 5px 10px; }
 }
 
-/* Sempit: panel lab lebih ramping */
-@media (max-width:1120px){
-  .lab-panel{width:370px;flex-basis:370px}
+/* ---- Ponsel / layar sempit ---- */
+@media (max-width: 640px) {
+  .hud-logo { padding-right: 0; }
+  .hud-left { gap: 7px; }
+  .hud-right { gap: 5px; }
+  .hud-btn { height: 34px; padding: 0 8px; }
+  #btnSaku .hud-btn-t { display: none; }
+  #hud { padding: 6px 8px; }
+  /* kartu musim: sebaris horizontal di bawah panggung */
+  .lok-overlay {
+    flex-direction: row; max-width: none;
+    left: 6px; right: 6px; bottom: 28px; gap: 5px;
+  }
+  .lok-card { flex: 1; min-width: 0; padding: 6px 7px; gap: 4px; overflow: hidden; }
+  .lok-head b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .lok-cell b { white-space: nowrap; }
+  .badge-line { display: none; }
+  .lok-head small { display: none; }
+  .lok-head b { font-size: 12px; }
+  .lok-head { font-size: 11px; gap: 4px; }
+  .lok-grid { gap: 3px; }
+  .lok-cell { font-size: 10px; padding: 3px 4px; border-radius: 6px; }
+  .lok-cell b { font-size: 11px; }
+  .badge-line { font-size: 10px; min-height: 14px; }
+  #hud { padding: 0 8px; height: 50px; }
+  body.in-station #stnView { top: 50px; }
+  .hud-logo-t small { display: none; }
+  #hintBar { display: none !important; }
+  .hud-stn { padding: 3px 10px 3px 5px; }
+  .hud-stn b { font-size: 12px; }
+  .hud-stn small { display: none; }
+  .hud-stn .stn-ic { width: 26px; height: 26px; }
+  .stn-stage { height: 40vh; min-height: 250px; }
+  .clock-overlay { top: 6px; }
+  .zrow { flex-direction: row; gap: 4px; }
+  .zcol { width: 31%; padding: 5px 4px; }
+  .zhead small { display: none; }
+  .zcol canvas { display: none; }
+  .lok-overlay { max-width: 192px; bottom: 30px; left: 8px; }
+  .stn-orbit-hint { font-size: 10px; white-space: normal; width: 88%; text-align: center; }
+  .fase-strip { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .fase-item canvas { width: 34px; height: 34px; }
+  .fase-item span { font-size: 10.5px; }
+  .modal { padding: 15px 14px 16px; border-radius: 15px; }
+  .misi-cerita { font-size: 13px; }
+  .help-grid > div { font-size: 12.5px; }
+  .zoom-bar button { width: 42px; height: 42px; }
+  .saku-grid { grid-template-columns: 1fr; }
+  .saku-fig { max-width: 170px; margin: 0 auto; }
+  .boot-card { padding: 24px 18px 20px; }
+  .ctrl-btns .btn { min-width: 100%; }
+  .inv-t { font-size: 12.5px; }
+  .toast { font-size: 12.5px; padding: 9px 13px; }
+}
+
+/* ---- Layar sangat tinggi / papan interaktif portrait ---- */
+@media (max-width: 920px) and (min-height: 1000px) {
+  .stn-stage { height: 55vh; }
+  .tele-frame { width: clamp(150px, 26vw, 200px); height: clamp(150px, 26vw, 200px); }
+}
+
+/* ---- Sentuh: tombol lebih besar ---- */
+@media (pointer: coarse) {
+  .btn { padding: 11px 16px; }
+  .opt { padding: 11px 12px; }
+  .inv-head { padding: 12px 11px; }
+  .chip { padding: 9px 4px; }
+  .zoom-bar button { width: 52px; height: 52px; font-size: 24px; }
+}
+
+
+@media (min-width: 921px) {
+  .stn-panel { width: min(430px, 36vw); padding: 12px 13px 16px; }
+  .stn-stage { min-height: 0; }
+}
+@media (max-height: 760px) and (min-width: 921px) {
+  .stn-panel { padding-top: 7px; padding-bottom: 8px; }
+  .panel-page > .card { padding: 8px 10px; gap: 6px; }
+  .card-title { font-size: 12.5px; }
+  .inv-head { min-height: 36px; padding-top: 7px; padding-bottom: 7px; }
+  .inv-steps li { padding-top: 4px; padding-bottom: 4px; }
+}
+@media (max-width: 920px) {
+  .panel-page { gap: 0; }
+  .stn-panel { overflow-y: auto; }
 }
