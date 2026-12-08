@@ -1,0 +1,202 @@
+LAB MAYA 3D — CHANGELOG REVISI 3
+
+1. Tombol/aksi aktivitas ditampilkan langsung di bawah setiap instruksi pada seluruh 9 misi.
+2. Misi Rotasi Bumi: tombol Putar/Hentikan Bumi, tampil/sembunyikan garis sumbu, slider kecepatan simulasi, kamera mengikuti Jakarta untuk mengamati siang-malam, gerak semu Matahari, jam dan peta zona waktu.
+3. Misi Revolusi Bumi: tombol pilih posisi orbit, putar revolusi satu tahun, pilih bulan untuk membandingkan musim dan durasi siang-malam.
+4. Misi Gerakan Bulan: tombol jalankan Bulan, mode tata surya, samakan rotasi-revolusi, jelajahi posisi orbit, teleskop dan kalender fase.
+5. Popup pengantar tujuan dan hal yang diamati tampil setiap kali stasiun dipilih.
+6. Tombol Reset Misi ditempatkan pada HUD di samping tombol musik; pengaturan suara tetap dipertahankan saat reset.
+7. Tantangan HOTS karya tulis mini dihapus dan diganti rangkuman materi; refleksi diri diganti pertanyaan tentang proses pembelajaran.
+8. Aset 3D dan pustaka Three.js tetap dipertahankan dari Revisi 2.
+
+
+REVISI 4 — Penyempurnaan kontrol aktivitas, kamera mengikuti Jakarta, label Kutub Selatan, peta/jam toggle, 12 label bulan orbit, revolusi musiman Indonesia otomatis, penanda Bulan dan kalender fase tampil saat diminta.
+
+
+REVISI 5
+- Kartu pengamatan Stasiun Revolusi menampilkan nama bulan aktif pada kartu Indonesia, Jepang, dan Australia.
+- Urutan kegiatan misi perbedaan lama siang dan malam dimulai dari membandingkan kartu durasi.
+- Tombol Jalankan Bulan dan tombol aktivitasnya berwarna hijau saat Bulan sedang bergerak.
+- Setiap misi yang selesai (eksperimen dan jawaban benar) menampilkan popup kesimpulan. Siswa menekan tombol Misi Berikutnya untuk melanjutkan; misi terakhir menyediakan tombol Selesaikan Stasiun.
+
+
+REVISI 6
+- Popup awal setiap stasiun kini menampilkan daftar tiga misi yang akan diselidiki.
+- Miniatur orang dan labelnya di Stasiun Rotasi dihapus agar penanda Jakarta terlihat jelas.
+- Penanda sumbu hijau ganda pada Stasiun Revolusi dihapus; sumbu utama tetap terlihat.
+- Nama bulan orbit diperbesar dan mengikuti skala zoom; posisi awal Bumi pada Februari.
+- Kartu durasi pada misi ketiga Stasiun Revolusi baru muncul setelah tombolnya ditekan; nama bulan dirapikan sejajar dengan nama lokasi.
+- Status langkah hanya menjadi Sudah setelah tombol aktivitas terkait ditekan. Tombol berubah hijau; dua pengamatan Stasiun Bulan diberi jeda 5 detik.
+- Tiga bintang kemenangan dibuat sama besar dan pilihan jawaban benar diacak posisinya.
+- Tombol reset menampilkan Ya, Lanjutkan (merah) dan Kembali ke Misi.
+- Kolom nama peneliti diperbaiki; refleksi memakai pilihan jawaban sesuai pertanyaan; butir kunci pasang surut di ringkasan dihapus.
+- Unduhan jurnal JSON diganti menjadi sertifikat penyelesaian PDF.
+- Progres eksperimen lama dimigrasikan agar status kegiatan tidak terbawa lintas misi.
+
+REVISI 7
+- Stasiun 1: aktivitas perbandingan waktu menghentikan rotasi; peta zona waktu menghentikan rotasi, memperbesar tampilan Indonesia, dan menampilkan label WIB/WITA/WIT.
+- Stasiun 2: instruksi perbandingan lama siang dan malam pada Juni/Desember diperjelas dengan Jepang dan Australia serta perbandingan antarbula­n.
+- Stasiun 3: ditambahkan aktivitas khusus untuk mengamati rotasi Bulan pada porosnya.
+- Daftar aktivitas: tulisan status "Sudah" dihilangkan; penanda visual hijau tetap dipertahankan.
+- Logika pesan stasiun selesai diperketat agar hanya muncul jika ketiga misi dan jawabannya benar-benar selesai.
+- Sertifikat PDF ditata ulang dengan teks rata tengah dan logo semesta berbasis vektor.
+
+
+REVISI 10 (hasil audit & kurasi menyeluruh — 18 butir perbaikan)
+KOREKSI ILMIAH
+- Garis batas WIB-WITA di globe diperbaiki: segmen Kalimantan kini pada bujur ±115,5-116 BT sehingga Kalimantan Barat & Tengah utuh di wilayah WIB sesuai Keppres 41/1987 (sebelumnya garis memotong Kalimantan Tengah).
+- Garis batas WITA-WIT digeser ke ±125 BT (laut antara Sulawesi dan Maluku).
+- Ambang status siang (PAGI/SIANG/SORE) diselaraskan dengan geometri siang-malam 06.00-18.00 (sebelumnya 06.30-17.30).
+- Istilah "perbani awal/akhir" diselaraskan menjadi "Bulan Setengah (Kuartal I/III)" seperti pada kalender dan Saku Konsep.
+- Suhu pada kartu musim diberi kata "sekitar" karena bersifat ilustratif.
+- Ditambahkan keterangan "ukuran dan jarak tidak menggunakan skala sebenarnya" pada Stasiun Revolusi dan Gerakan Bulan.
+
+PANEL & TOMBOL
+- Aturan CSS :has() yang menyembunyikan seluruh isi kartu Pengendali dihapus; kontrol (arah rotasi, slider kecepatan, tombol Putar Bumi, tombol peta, chip status) kembali tampil sesuai konteks eksperimen dan konsisten di semua peramban.
+- Tombol "Hentikan Rotasi" (misi perbandingan jam) menjadi tombol dua arah: menghentikan lalu bisa menghidupkan kembali rotasi.
+- Tombol "Buka Peta Zona Waktu" menjadi dua arah (buka/tutup peta) dan tidak lagi membuka kartu jam WIB/WITA/WIT; kartu jam kini eksklusif pada aktivitas "Tampilkan Perbandingan Jam".
+- Legenda peta zona waktu (WIB/WITA/WIT + wilayah) kini benar-benar tampil saat peta dibuka.
+- Tombol "Jalankan Rotasi Bulan" menjadi dua arah: kamera terbang mendekat ke Bulan saat mengamati dan kembali ke kubah saat dihentikan; ditambah tiga titik penanda warna di ekuator Bulan agar rotasinya jelas terlihat dari jauh.
+
+LOGIKA PEMBELAJARAN
+- Deteksi penyelesaian langkah diperketat: tombol aktivitas yang diklik kini juga menuntut bukti pengamatan nyata (mis. Bumi berputar cukup lama, Jakarta teramati siang DAN malam, Bulan teramati berotasi minimal 4 detik, peta zona diamati minimal 5 detik) — misi tidak lagi tuntas hanya dengan klik tombol.
+- Sertifikat hanya dapat diunduh setelah seluruh eksperimen dan soal di 3 stasiun selesai DAN minimal satu jawaban refleksi terisi; tombol unduh memberi tahu syarat yang belum terpenuhi.
+
+TAMPILAN & TEKNIS
+- Ukuran teks diperbesar untuk keterbacaan SD: tombol aktivitas 14px/38px, label fase Bulan 11,5px, label teleskop minimal 9px, sub-teks chip 11px, sel kartu musim 10-11px.
+- Ditambahkan outline fokus keyboard pada seluruh tombol.
+- Elemen d-pad layar yang mati dihapus dari HTML/CSS/JS.
+- texture_data.js (fallback base64 1,7 MB) tidak lagi dimuat saat halaman dibuka; dimuat tunda 1,5 detik setelah interaksi, dan tekstur kini dimuat dari folder assets terlebih dahulu dengan fallback ke data URI bila berkas gagal.
+- Versi cache CSS dinaikkan ke v=10.
+
+
+REVISI 11 (jawaban dua pertanyaan pengguna: penempatan Pengendali & ciri khas Bumi-Bulan-Matahari)
+PANEL
+- Kartu Pengendali (Rotasi Bumi / Revolusi Bumi / Bulan) tidak lagi berdiri sendiri di bawah panel — kini otomatis menempel DI DALAM kartu misi yang sedang dibuka, tepat di bawah langkah eksperimen, sehingga kontrol selalu berdampingan dengan instruksinya. Saat semua kartu tertutup, kartu Pengendali ikut tersembunyikan.
+TEKSTUR & PENANDA
+- Bulan: tekstur baru dengan 15 maria pada posisi selenografik nyata (Laut Ketenangan, Laut Hujan, Samudra Badai, dll.), 10 kawah ikonik (Tycho, Copernicus, Kepler, Plato, dst.), sistem jalur cahaya Tycho, serta penanda pendaratan APOLLO 11 di Mare Tranquillitatis (0,67 LU 23,5 BT) lengkap dengan label "APOLLO 11" dan "Mare Tranquillitatis" pada tekstur.
+- Bulan: label 3D "LAUT KETENANGAN (Apollo 11)" dan "LAUT HUJAN" di scene; bendera & titik hijau dipindah tepat ke lokasi Apollo 11.
+- Bulan: perbaikan ilmiah orientasi — offset rotasi lama membuat sisi berbendera meleset ±72° dari Bumi; kini dihitung ulang (2,731 rad) sehingga saat terkunci, MARE TRANQUILLITATIS tepat menghadap Bumi seperti Bulan sebenarnya. Saat kecepatan rotasi disamakan dengan revolusi, fase keduanya juga diselaraskan (snap) agar sisi berbendera BENAR-BENAR selalu menghadap Bumi.
+- Matahari: tekstur baru dengan granulasi (butir cahaya) dan bintik Matahari (sunspot) bergaya fotosfer nyata.
+- Bumi: diverifikasi pin Jakarta/Makassar/Jayapura jatuh tepat pada pulau yang benar di tekstur (proyeksi UV equirectangular selaras penuh).
+
+
+REVISI 12 (jawaban tiga pertanyaan pengguna: bola polos saat dibuka langsung, Pengendali dobel, halaman depan baru)
+TEKSTUR TAMPIL DI SEMUA CARA BUKA (perbaikan utama)
+- Diperbaiki tiga cacat yang membuat bola Bumi/Bulan/Matahari tetap POLOS ketika index.html dibuka langsung (klik ganda, protokol file://) meskipun berjalan normal via server:
+  1) file:// memblokir pemuatan tekstur (CORS); fallback base64 texture_data.js dimuat terlambat sehingga kegagalan awal tidak tertolong;
+  2) fallback lama memuat hasil ke objek tekstur baru yang lalu dibuang — tekstur yang dipakai bola tetap rusak;
+  3) bug TDZ pada applyTexSafe: callback dipanggil sinkron sebelum inisialisasi variabel, errornya tertelan try sehingga peta tak pernah terpasang.
+- Kini: loadTex memperbaiki tekstur DI TEMPAT dari data URI, antrean callback per-tekstur, retry otomatis saat texture_data.js tersedia, dan texture_data.js dimuat segera setelah lab3d.js.
+- Teruji di file://: Bumi 2048px, Bulan 1024px, Matahari — semua bertekstur; layar pembuka 3D juga aktif.
+PENGENDALI TANPA TOMBOL DOBEL
+- Kartu Pengendali kini strip ringkas di dalam kartu misi aktif; semua tombol yang menduplikasi tombol langkah misi dihapus: S1 (Putar Bumi/Peta Zona), S2 (chip bulan Mar–Des & Putar 1 Tahun), S3 (JALANKAN BULAN & Ikut Mengelilingi Matahari). Kontrol sepenuhnya lewat tombol langkah; label tombol langkah disinkronkan otomatis (mis. "Hentikan Bumi", "Bulan Bergerak — Hentikan", "Sembunyikan Orbit Matahari"). Slider arah/kecepatan (S1) dan rotasi/posisi orbit (S3) tetap di strip karena tidak ada di langkah.
+HALAMAN DEPAN BARU: OTABUMI 3D
+- Judul "OTABUMI 3D — MISI ASTRONOT JAGAT RAYA", subjudul "Laboratorium Maya 3D — IPAS Kelas VI SD", deskripsi eksplorasi, panel "3 MISTERI YANG AKAN KAMU PECAHKAN!" bernomor (terbit-tenggelam Matahari; musim Indonesia vs empat musim; fase Bulan), tombol MULAI MISI.
+- Latar animasi 3D NYATA menggantikan SVG statis: Matahari bersinar di kejauhan, Bumi berputar pada poros miring 23,5°, Bulan mengorbit (terkunci menghadap Bumi), 900 bintang; animasi berhenti otomatis saat MULAI MISI diklik agar tidak membebani perangkat.
+- Berkas baru: js/bootscene.js.
+
+
+REVISI 13 (jawaban sepuluh masukan pengguna atas Revisi 12)
+1. GARIS ZONA WAKTU DIPERBAIKI (akar masalah: peta lama stiliran, Indonesia salah letak)
+   - earth_zones.png diregenerasi dari peta Bumi AKURAT (earth_day) + pita WIB/WITA/WIT berwarna,
+     garis batas putih (WIB/WITA: Kalimantan 115,8° -> Selat Makassar/Bali 117,5°; WITA/WIT: 127,5°),
+     garis meridian acuan 105/120/135°BT, label WIB/WITA/WIT + UTC+7/8/9. Base64 diperbarui.
+   - Garis 3D di scene disinkronkan dgn tekstur; saat peta dibuka rotasi Bumi otomatis berhenti &
+     kamera mengarah ke posisi Indonesia saat itu (sebelumnya Indonesia 'lolos' dari pandangan).
+2. KARTU PENGENDALI DIHAPUS SELURUHNYA
+   - Status ringkas (terbit/timur, rotasi, posisi bulan, hari, kunci pasang surut, catatan skala,
+     info tata surya) kini chip HUD di atas-tengah layar stasiun (tidak menutupi bola).
+   - Tombol kamera (Atur Ulang Kamera, Ikuti Bumi) menjadi mini-toolbar ikon kanan-bawah.
+   - Kontrol penting menjadi KEGIATAN langkah misi: P1 S1 tambah kegiatan "Balik Arah Rotasi"
+     (tombol dir-flip), slider kecepatan inline; S3 slider rotasi Bulan (P2) & posisi orbit (P3) inline.
+3. HALAMAN DEPAN: layout baru — sistem Bumi-Bulan 3D di KIRI layar, kartu judul di KANAN
+   (ponsel: animasi atas, kartu semi-transparan di bawah). Teks & animasi tidak saling menutup.
+4. MISI BERURUTAN DALAM SATU STASIUN — Misi P(n) terkunci sampai Misi P(n-1) selesai
+   (jawaban benar): badge TERKUNCI, catatan "Selesaikan Misi n dulu", klik ditolak + toast,
+   badan kartu tak bisa dibuka. Berlaku per stasiun (stasiun lain tetap bebas).
+5. KEGIATAN BENDERA BULAN LEBIH CEPAT — saat mode amati-rotasi, revolusi dipercepat 3x dan
+   ambang bukti dikurangi: ~9 detik (sebelumnya ±21 detik).
+6. EMPAT POSISI ORBIT BULAN diberi jeda 2,6 detik per posisi (sebelumnya 0,45 detik) agar
+   tiap fase sempat diamati.
+7. TIGA TITIK WARNA di Bulan (hijau/biru/kuning) dihapus — bendera + label Laut Ketenangan
+   (Apollo 11) tetap sebagai penanda.
+8. PANDUAN SINGKAT dilebarkan (460 -> 760 px) & disusun 2 kolom — seluruh isi terbaca tanpa scroll.
+9. TOMBOL MUSIK & EFEK SUARA digabung menjadi satu tombol suara ber-POPOVER (Musik Latar &
+   Efek Suara, status NYALA/MATI, tutup dengan klik di luar).
+10. ASTRONOT LEBIH REALISTIS — jari terpisah pada sarung tangan, bingkai visor + kaca
+    bertekstur pantulan langit/bintang, lampu samping helm, dua tabung oksigen + selang
+    life-support, pelipat lutut & sol sepatu, patch bendera Indonesia. Halaman depan juga
+    ditambah komet melintas & bintang berkedip.
+Verifikasi: 9 misi tuntas (http:// & file://), kunci pasang surut dot=1,000, tekstur zona & Bumi
+tampil di kedua protokol, 0 error konsol, 0 aset gagal, astronot terverifikasi piksel.
+
+
+REVISI 14 (sembilan masukan pengguna atas Revisi 13)
+1. KEGIATAN BALIK ARAH — kalimat diperjelas: "BALIKKAN arah rotasi Bumi menjadi searah jarum jam … kembalikan ke arah aslinya: berlawanan arah jarum jam bila dilihat dari Kutub Utara — dari barat ke timur."
+2. KECEPATAN ROTASI DIRESET ke 24 jam otomatis saat masuk Misi 2 Stasiun 1 — hasil eksperimen kecepatan Misi 1 (mis. 3 jam) tidak terbawa.
+3. CHIP INFO HUD DIHAPUS (poros 23,5°, catatan skala, info tata surya) — tidak lagi menutupi simulasi; keterangan cukup pada teks misi, soal, dan toast mode tata surya.
+4. PETA ZONA: label 3D besar WIB/WITA/WIT dihapus (menumpuk dengan teks peta) — tersisa pin kota (Jakarta WIB, Makassar WITA, Jayapura WIT), teks pada peta, dan legenda bawah. Kamera "Buka Peta Zona" DAN "Perbandingan Jam" kini diarahkan tepat ke Indonesia (azimuth dihitung dari posisi Indonesia saat itu; dot kamera-Jakarta 0,95) dan rotasi dihentikan.
+5. MISI JAM 3 WILAYAH kini hijau wajar: waktu pengamatan berjalan saat jam ATAU peta tampil; "Perbandingan Jam" otomatis membuka peta zona dan saling menandai langkah selesai (markActionDone); membuka peta tidak lagi mematikan jam; syarat langkah diringankan (≥3 dtk pengamatan). Langkah hijau terukur 0,4–5 dtk setelah tombol ditekan.
+6. LEGENDA WIB/WITA/WIT tidak lagi menempel di Stasiun Revolusi — disembunyikan saat keluar Stasiun 1 dan CSS di-scope hanya ke Stasiun 1.
+7. "JALANKAN BULAN" TAK LAMA: revolusi Bulan dipercepat dari 42 menjadi ±21 detik per putaran; langkah otomatis hijau saat satu putaran penuh (terverifikasi tanpa klik tambahan).
+8. RUANG ANGKASA LEBIH HIDUP: hujan meteor berkala (4–7 meteor berekor cahaya tiap 9–16 detik), tiga selubung nebula berwarna, satelit bersayap panel matahari mengorbit, dan lapisan bintang berkedip.
+9. HALAMAN DEPAN: sistem Bumi-Bulan digeser lebih ke tengah (offset -430 → -330, skala 0,94) & kartu dirampingkan (maks 40% lebar layar) — Bumi tidak terpotong tepi kiri (0 piksel darat menyentuh tepi).
+Verifikasi: 9/9 misi tuntas (http:// & file://), kunci pasang surut tetap presisi, kamera zona dot 0,95, meteor aktif di kedua protokol, 0 error konsol, 0 aset gagal.
+
+
+REVISI 15 (tujuh masukan penyempurnaan antarmuka)
+1. SEMUA TEKS INFORMASI HUD ATAS DIHAPUS dari kotak pengamatan ketiga stasiun — "Matahari terbit dari TIMUR — gerak semu harian", "MALAM/SIANG ABADI di Jakarta", "Rotasi berjalan/Bumi masih DIAM", "Posisi: <bulan>", "Hari ke-N dari 365", dan "TERKUNCI/BELUM TERKUNCI". Keterangan tetap tersedia pada teks langkah misi, soal, dan kartu pengamatan; status kunci pasang surut tetap dihitung untuk penanda misi.
+2. TEKS ZONA PADA PETA DIBERSIHKAN — label "WIB/WITA/WIT (UTC+07:00…)" yang bertumpuk di atas peta dihapus langsung dari tekstur (PNG aset + data base64): 0 piksel teks tersisa. Nama zona kini cukup dibaca dari legenda di bawah layar dan pin kota.
+3. ASTRONOT DIPERTAJAM — lapisan kaca helm bening mengilap (shininess 320, blending additive) + dua kilau putih di visor; jari sarung tangan dibuat lebih tebal dan panjang serta DITAMBAH IBU JARI terpisah agar jelas terlihat dari kejauhan.
+4. TOMBOL KAMERA DIGANTI ZOOM — tombol "Ikuti Bumi" dan "Atur Ulang Kamera" di semua stasiun dihapus; kontrol kamera kini cukup tombol + (perbesar) dan − (perkecil) global yang selalu tersedia di kanan-bawah (teruji: jarak kamera 513 → 345 dalam dua klik).
+5. TOAST "EKSPERIMEN P(N) SELESAI! … JAWAB SEKARANG" DIHAPUS dari semua misi; pengantar soal "Sekarang jawab, Peneliti Muda:" juga dihapus — soal langsung tampil bersih.
+6. TOAST "AKTIVITAS DIJALANKAN! TERUS AMATI…" DIHAPUS dari semua aktivitas; langkah tetap berkedip (efek watching) sebagai penanda pengamatan berjalan.
+7. KEGIATAN GESER BULAN DISEDERHANAKAN — tombol "Jelajahi Empat Posisi Orbit" dihapus; teks langkah kini menampilkan status langsung "Posisi Bulan pada orbit: N° — X posisi teramati" yang diperbarui otomatis saat penggeser digerakkan; langkah tercentang hijau otomatis setelah Bulan melewati sedikitnya 4 posisi berbeda (terverifikasi: 3 langkah P3 hijau hanya dengan menggeser).
+Verifikasi: 9/9 misi tuntas (http:// & file://), peta zona bersih (run teks putih maks. 7 px, 0 blok), zoom efektif, meteor aktif di file://, 0 error konsol, 0 aset gagal.
+
+
+REVISI 16 (delapan masukan penyempurnaan)
+1. TEKS KOMENTAR YANG MUNCUL PADA SOAL DIHAPUS — sisa komentar kode "/* Revisi 15: pengantar ... dihapus */" yang tak sengaja tercetak pada kotak soal kini bersih.
+2. PULAU INDONESIA DI PETA ZONA DIPULIHKAN — perbaikan Revisi 15 yang ikut menutup kepulauan: label teks WIB/WITA/WIT + UTC kini dihapus dengan inpainting difusi yang hanya menyasar piksel teks (0 teks tersisa), sementara seluruh pulau tetap utuh (malah bertambah karena pulau di balik teks ikut terpulihkan: 7.532 piksel daratan terukur pada render).
+3. SLIDER PERCEPAT SIMULASI REVOLUSI (1x-8x) ditambahkan pada langkah "Jalankan simulasi hingga Bumi menyelesaikan satu putaran" — teruji: 1 putaran 5,8 detik pada 4x (teoretis 5,5 dtk).
+4. ROTASI DAN REVOLUSI BULAN KINI TERPISAH — tombol "Jalankan Rotasi Bulan" hanya memutar Bulan pada porosnya (revolusi dijeda; terukur orbit delta 0,00 rad dalam 3 detik, poros berputar 1,26 rad). Revolusi tetap lewat tombol "Jalankan Bulan" (terverifikasi berfungsi).
+5. SLIDER "KECEPATAN ROTASI BULAN" DIPINDAH ke langkah "Amati Bulan berputar pada porosnya" (Misi 1); langkah kunci pasang surut kini merujuk ke penggeser tersebut.
+6. TOMBOL "SEMBUNYIKAN KALENDER FASE BULAN" DIPERBAIKI — akar masalah: aturan CSS .card{display:flex} menimpa atribut hidden; ditambah aturan global [hidden]{display:none!important}. Teruji buka → terlihat, sembunyikan → kartu hilang.
+7. BUMI HALAMAN MULAI DIGESER KE TENGAH — dengan skala disesuaikan dan kartu judul sedikit disempitkan agar cincin lintasan orbit Bulan terlihat PENUH (sisi kanan ring berakhir sebelum kartu; Bulan terlihat pada lintasannya).
+8. MENU (I) "TENTANG MEDIA" BARU di kanan-atas: empat tab — Tentang Media (penjelasan singkat), Referensi (buku IPAS Kelas VI ISBN 978-634-00-2164-6 Bab 6 hal. 141-162, tema, dan tujuan pembelajaran), Kredit (seluruh aset original buatan pengembang bersama z.ai: model 3D, tekstur, audio Web Audio API, ikon SVG; font Rajdhani & Noto Sans; pustaka Three.js), dan Pengembang (foto, identitas Titik Ambarwati, S.Pd., SD Negeri 1 Petuguran, media sosial sebagai teks tanpa tautan).
+Verifikasi: 9/9 misi tuntas (http:// & file://), meteor file:// aktif, foto pengembang termuat di file://, 0 error konsol.
+
+
+REVISI 17
+1. Layar awal: Bumi + orbit Bulan diletakkan di tengah area kosong sisi kiri kartu (dihitung otomatis dari posisi kartu), jadi proporsional di semua ukuran layar.
+2. Stasiun 1 (peta zona waktu): tekstur earth_zones.png dibuat ulang — teks hitam bertumpuk dihapus; wilayah WIB/WITA/WIT diwarnai per daerah (Sumatra, Jawa, Kalbar, Kalteng = WIB; Kalsel, Kaltim, Kalut, Sulawesi, Bali, NTB, NTT = WITA; Maluku & Papua = WIT) dengan garis batas putus-putus. Penanda kota dikecilkan. Kamera mengikuti Indonesia saat Bumi berputar.
+3. Kegiatan berurutan: tombol/penggeser kegiatan berikutnya terkunci sampai kegiatan sebelumnya selesai (hijau). Urutan kegiatan dievaluasi ulang:
+   - S1 P1: sumbu awalnya tersembunyi; "balik arah" harus dikembalikan ke arah asli.
+   - S1 P2: bukti gerak semu dihitung setelah tombolnya ditekan.
+   - S1 P3: peta zona lebih dulu, lalu perbandingan jam (waktu dijalankan, selisih WIB-WIT 2 jam).
+   - S2 P2: musim Indonesia harus ditonton satu putaran revolusi penuh.
+   - S3 P1: rotasi -> revolusi -> orbit Matahari. S3 P2: bendera ditampilkan dulu, lalu rotasi disamakan (penggeser rotasi ada di misi ini). S3 P3: teleskop -> geser posisi (Bulan awalnya diam) -> kalender.
+4. Stasiun 2: titik kota diganti nama negara (Indonesia, Jepang, Australia) yang ikut membesar/mengecil saat zoom.
+5. Stasiun 3: perbaikan rotasi Bulan yang tampak diam (kunci rotasi=revolusi membekukan sudut saat revolusi dijeda); bendera tegak lurus permukaan dan diperkecil; cahaya bantu saat mengamati rotasi.
+6. Stasiun 3: penggeser kecepatan revolusi Bulan (0,25x - 3x) pada kegiatan Jalankan Bulan.
+7. Popup "Tentang Media Ini" dilebarkan (maks. 940 px).
+8. Tombol zoom + / - di kanan-bawah semua kotak pengamatan stasiun (tahan tombol = zoom terus).
+
+REVISI 18
+1. Bulan: semua label di permukaan (Laut Ketenangan, Laut Hujan, Bendera) dihapus; hanya tulisan "BULAN".
+2. Tombol kegiatan Stasiun 3 diganti menjadi "Jalankan Revolusi Bulan".
+3. Halaman Kapal Induk Refleksi - Jurnal Lab Peneliti dilebarkan (maks. 1040 px).
+4. Kartu judul halaman awal dilebarkan; "MISI ASTRONOT JAGAT RAYA" kini satu baris.
+5. Setelah menekan Mulai, bila ada progres tersimpan muncul pilihan "Lanjutkan Misi Sebelumnya" atau "Mulai Misi dari Awal (0)" (dengan konfirmasi; suara tetap dipertahankan).
+
+
+REVISI 19 (OTABUMI 3D — tujuh masukan pengguna)
+1. NARASI PEMANDU BERSUARA di setiap halaman/misi/kegiatan: layar pembuka (p00), tujuan pembelajaran (p01), pilihan lanjutkan (p02), ruang angkasa (p10), popup peta misi tiap stasiun (sX_stasiun), pengantar tiap misi (sX_mN — diputar otomatis saat Mulai Eksperimen ditekan), NARASI KESIMPULAN tiap kegiatan (sX_mN_kesimpulan — diputar saat popup MISI SELESAI), Kapal Induk Refleksi (p30), spanduk kemenangan (p31), dan panduan kontrol (p40). Suara: id-ID-GadisNeural (pemandu) & id-ID-ArdiNeural (narator misi/kesimpulan), rate +15% — tidak terlalu pelan. 28 berkas MP3 tersimpan di folder narasi/; tombol putar ulang narasi di HUD + tombol "Putar Narasi Misi" pada tiap kartu misi.
+2. FOLDER TEKS NARASI (teks_narasi/): 28 berkas .txt berisi teks lengkap semua narasi sebagai transkrip.
+3. PENGATURAN VOLUME TERPISAH di popover suara: slider volume NARASI PEMANDU (default 90%), MUSIK LATAR (40%), dan EFEK SUARA (85%) — masing-masing 0-100%, langsung berlaku dan tersimpan (localStorage) + tombol nyala/matikan narasi.
+4. MODE LANSKAP TERKUNCI: overlay layar penuh "MIRINGKAN GADGETMU!" saat aplikasi dibuka berdiri (portrait) di tab/HP — tampil sejak halaman pertama, hilang otomatis saat diputar mendatar; narasi dihentikan saat overlay aktif.
+5. NAMA MEDIA: "Lab Maya 3D" diganti OTABUMI 3D pada judul jendela, HUD kiri-atas, tab Tentang Media, identitas pengembang, pertanyaan refleksi, sertifikat PDF, dan metadata jurnal.
+6. SUMBER ASET: ditambahkan sumber audio narasi (Edge Text-to-Speech / Azure Neural TTS, voice id-ID-GadisNeural & id-ID-ArdiNeural, folder narasi/ & teks_narasi/) pada tab Kredit.
+7. Tidak ada perubahan lain — seluruh fitur Revisi 18 (misi, progres, teleskop, sertifikat, dll.) tetap.
+Verifikasi: 0 error konsol; narasi terverifikasi diputar otomatis di tujuan pembelajaran, ruang angkasa, popup stasiun, mulai eksperimen, dan popup kesimpulan misi; slider volume tersimpan dan berlaku langsung; overlay miringkan HP tampil sejak muat awal pada viewport portrait dan hilang saat lanskap; 28/28 MP3 termuat (HTTP 200).

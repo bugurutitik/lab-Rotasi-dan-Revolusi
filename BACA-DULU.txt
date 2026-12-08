@@ -1,0 +1,38 @@
+OTABUMI 3D — MISI ASTRONOT JAGAT RAYA (REVISI 2)
+
+Cara menjalankan:
+- Ekstrak seluruh ZIP ke satu folder.
+- Buka index.html melalui browser modern (Chrome/Edge).
+- Jika browser membatasi file lokal, jalankan server lokal menggunakan petunjuk pada README.md.
+
+Perubahan utama:
+- 3 stasiun, masing-masing 3 misi.
+- Setiap misi diawali pengantar dan tujuan sebelum tombol Mulai Eksperimen.
+- Panel tetap di samping simulasi pada layar lebar dan berada di bawah simulasi pada layar sempit.
+- Aset 3D dan tekstur lokal dipertahankan.
+
+
+REVISI 3
+- Tombol aksi diletakkan di bawah setiap aktivitas pada semua stasiun.
+- Stasiun 1: kontrol Putar Bumi, garis sumbu tampil/sembunyi, slider kecepatan, Ikuti Jakarta, dan peta zona waktu.
+- Stasiun 2 dan 3: aktivitas dilengkapi tombol untuk memilih posisi orbit, menjalankan revolusi, mengatur gerakan Bulan, dan membuka tampilan fase/teleskop.
+- Popup tujuan stasiun muncul setiap kali stasiun dipilih.
+- Tombol Reset Misi berada di HUD di samping tombol musik.
+- Refleksi berisi rangkuman materi dan pertanyaan proses pembelajaran.
+
+
+Revisi 4: tombol aktivitas diletakkan langsung di bawah instruksi; kamera dapat mengikuti Jakarta dari atas permukaan; Kutub Selatan diberi label; peta/jam, teleskop, kalender fase, dan bendera penanda dapat ditampilkan/disembunyikan; orbit Bumi menampilkan nama 12 bulan; pengamatan musim Indonesia dilakukan melalui revolusi otomatis.
+
+REVISI 6
+- Popup stasiun berisi daftar tiga misi yang akan diselidiki.
+- Status aktivitas hanya selesai setelah tombol aktivitas pada misi tersebut diklik.
+- Posisi awal orbit Revolusi adalah Februari; nama bulan diperbesar dan mengikuti zoom.
+- Kartu pengamatan durasi tampil setelah diminta; sertifikat penyelesaian diunduh sebagai PDF.
+
+
+REVISI 19 (OTABUMI 3D)
+- Nama media menjadi OTABUMI 3D (judul jendela, HUD, sertifikat, jurnal).
+- Narasi pemandu bersuara di setiap halaman/misi/kesimpulan; berkas MP3 di folder narasi/ (28 berkas, suara id-ID-Gadis & id-ID-Ardi) dan teksnya di folder teks_narasi/.
+- Pengaturan suara: slider volume Narasi Pemandu, Musik Latar, dan Efek Suara + tombol nyala/matikan.
+- Aplikasi khusus lanskap: bila dibuka dalam posisi berdiri, muncul layar "MIRINGKAN GADGETMU" sampai perangkat diputar mendatar.
+- Sumber audio narasi ditambahkan pada Sumber Aset di menu Tentang Media (i).
