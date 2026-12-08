@@ -163,3 +163,33 @@ Layar pembuka baru: judul **OTABUMI 3D — MISI ASTRONOT JAGAT RAYA**, panel **3
 | `narasi/p30_kapal`, `p31_victory`, `p40_rotate` | Kapal Induk Refleksi, kemenangan stasiun, panduan kontrol |
 
 Teks lengkap tiap narasi tersimpan di folder `teks_narasi/` dengan nama berkas yang sama.
+
+## Revisi 20 — OTABUMI 3D: satu suara pria, narasi lambat, alur narasi-misi, dan layout fix
+
+1. **Kecepatan narasi dilambatkan** — seluruh MP3 narasi dibuat ulang dengan rate -10% (sebelumnya +15%).
+2. **Satu karakter suara pria** — seluruh narasi kini memakai suara yang sama: **id-ID-ArdiNeural** (sebelumnya campuran Gadis & Ardi).
+3. **Narasi otomatis mati/berganti saat pindah halaman** — menutup popup lewat X, membuka kartu misi lain, menekan Mulai Eksperimen, atau keluar stasiun menghentikan narasi yang sedang berbunyi.
+4. **Narasi ajakan menjawab soal** — saat semua kegiatan eksperimen selesai dan pilihan jawaban muncul, narasi baru berbunyi: "Sekarang, setelah melakukan eksperimen, saatnya menjawab pertanyaannya … pilih satu jawaban dari tiga pilihan!" (berkas `sX_mN_soal`).
+5. **Narasi "Jawabanmu betul"** (`p32_benar`) diputar lebih dulu setelah menjawab benar; popup MISI SELESAI baru muncul setelah narasi selesai.
+6. **Tombol "Putar Narasi Misi" dihapus** — narasi pengantar misi kini diputar OTOMATIS saat kartu misi dibuka ("Misi … Klik Mulai Eksperimen untuk mengetahui jawabannya!").
+7. **Spanduk kemenangan menunggu narasi** — narasi "Misi selesai! Penyelidikanmu berhasil…" diselesaikan dulu, baru otomatis kembali ke ruang angkasa.
+8. **Blok "SEBELUM MEMULAI"** beserta keterangannya dihapus dari semua kartu misi — tersisa kotak **Tujuan misi**.
+9. **Narasi menu atas** — Saku Konsep (`p51_saku`), Tentang Media (`p50_tentang`), dan Panduan Singkat (`p40_rotate`, kini ada tombol X) bersuara otomatis saat dibuka.
+10. **Stasiun 2 misi musim** — posisi Bumi kembali ke Februari saat kartu dibuka agar evolusi Februari → Maret terlihat saat "Tampilkan Maret" diklik.
+11. **Lafal khatulistiwa diperbaiki** — salah ketik "khatulistiqa" (terdengar "khatulistika") pada narasi s2_m3_kesimpulan diperbaiki.
+12. **Stasiun 3** — tulisan status teknis "Posisi Bulan pada orbit: N° — X posisi teramati" dihapus dari teks langkah.
+13. **Popup hanya ditutup lewat tombol X / tombol aksinya** — klik di luar popup, tombol Escape, dan klik luar popover suara tidak lagi menutup.
+14. **Layout fix** — tata letak sama di HP lanskap, tablet, PC, dan laptop: panel misi selalu di kanan, kartu pembuka selalu di kanan, panel tidak pernah turun ke bawah panggung.
+15. Tidak ada perubahan lain di luar butir di atas.
+
+### Struktur berkas narasi (Revisi 20 — 40 berkas)
+| Berkas | Isi |
+|---|---|
+| `narasi/p00_boot.mp3` … `p02_resume.mp3` | Layar pembuka, tujuan pembelajaran, pilihan lanjutkan misi |
+| `narasi/p10_hub.mp3` | Ruang angkasa (petunjuk navigasi) |
+| `narasi/p40_rotate`, `p50_tentang`, `p51_saku` | Panduan Singkat, Tentang Media, Saku Konsep |
+| `narasi/s1_stasiun`, `s2_stasiun`, `s3_stasiun` | Popup peta misi tiap stasiun |
+| `narasi/sX_mN.mp3` | Pengantar Misi N (otomatis saat kartu misi dibuka) |
+| `narasi/sX_mN_soal.mp3` | Ajakan menjawab soal (saat eksperimen selesai) |
+| `narasi/sX_mN_kesimpulan.mp3` | Kesimpulan Misi N (popup MISI SELESAI) |
+| `narasi/p30_kapal`, `p31_victory`, `p32_benar` | Kapal Induk, kemenangan stasiun, jawaban benar |

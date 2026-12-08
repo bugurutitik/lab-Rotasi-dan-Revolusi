@@ -200,3 +200,21 @@ REVISI 19 (OTABUMI 3D — tujuh masukan pengguna)
 6. SUMBER ASET: ditambahkan sumber audio narasi (Edge Text-to-Speech / Azure Neural TTS, voice id-ID-GadisNeural & id-ID-ArdiNeural, folder narasi/ & teks_narasi/) pada tab Kredit.
 7. Tidak ada perubahan lain — seluruh fitur Revisi 18 (misi, progres, teleskop, sertifikat, dll.) tetap.
 Verifikasi: 0 error konsol; narasi terverifikasi diputar otomatis di tujuan pembelajaran, ruang angkasa, popup stasiun, mulai eksperimen, dan popup kesimpulan misi; slider volume tersimpan dan berlaku langsung; overlay miringkan HP tampil sejak muat awal pada viewport portrait dan hilang saat lanskap; 28/28 MP3 termuat (HTTP 200).
+
+
+REVISI 20 (OTABUMI 3D — lima belas masukan pengguna)
+1. KECEPATAN NARASI DILAMBATKAN: seluruh berkas MP3 narasi dibuat ulang dengan rate -10% (sebelumnya +15%) agar mudah diikuti siswa.
+2. SATU KARAKTER SUARA PRIA: seluruh narasi (40 berkas) kini memakai satu suara yang sama — id-ID-ArdiNeural (sebelumnya campuran Gadis & Ardi).
+3. NARASI OTOMATIS MATI/BERGANTI SAAT PINDAH HALAMAN: menutup popup (tombol X), membuka kartu misi lain, menekan "Mulai Eksperimen", memilih "Nanti saja", dan keluar stasiun menghentikan narasi yang sedang berbunyi; halaman baru memutar narasinya sendiri.
+4. NARASI AJAKAN MENJAWAB: saat semua kegiatan eksperimen satu misi selesai dan pilihan jawaban soal muncul, narasi baru (sX_mN_soal) berbunyi: "Sekarang, setelah melakukan eksperimen, saatnya menjawab pertanyaannya: … Pilih satu jawaban yang paling tepat dari tiga pilihan jawaban yang tersedia!"
+5. NARASI SEBELUM POPUP MISI SELESAI: setelah menjawab benar, narasi "Jawabanmu betul! Hebat sekali, Peneliti Muda!" (p32_benar) diputar lebih dulu — popup MISI SELESAI baru muncul setelah narasi itu selesai.
+6. TOMBOL "PUTAR NARASI MISI" DIHAPUS dari semua kartu misi; sebagai gantinya narasi pengantar misi (sX_mN) diputar OTOMATIS saat kartu misi dibuka, berbunyi "Misi pertama/kedua/ketiga: [pertanyaan]. Klik Mulai Eksperimen untuk mengetahui jawabannya!"
+7. SPANDUK KEMENANGAN MENUNGGU NARASI: narasi "Misi selesai! Penyelidikanmu berhasil…" (p31_victory) diselesaikan terlebih dahulu; kembali otomatis ke halaman ruang angkasa hanya setelah narasinya selesai (minimal spanduk tampil 2,6 detik).
+8. BLOK "SEBELUM MEMULAI" DIHAPUS dari semua kartu misi di 3 stasiun — tersisa hanya kotak TUJUAN MISI.
+9. NARASI MENU ATAS: Saku Konsep (p51_saku), Tentang Media (p50_tentang), dan Panduan Singkat (p40_rotate — kini diberi tombol X) otomatis bersuara saat dibuka.
+10. STASIUN 2 MISI MUSIM: posisi Bumi dikembalikan ke FEBRUARI saat kartu misi musim dibuka, sehingga saat tombol "Tampilkan Maret" diklik, evolusi perpindahan Bumi Februari -> Maret terlihat jelas.
+11. LAFAL KHATULISTIWA DIPERBAIKI: teks narasi s2_m3_kesimpulan salah ketik "khatulistiqa" (terdengar "khatulistika") diperbaiki menjadi "khatulistiwa" dan narasinya dibuat ulang.
+12. STASIUN 3: tulisan status teknis "Status: Posisi Bulan pada orbit: N° — X posisi teramati" pada teks langkah dihapus (langkah tetap otomatis selesai setelah 4 fase teramati).
+13. POPUP HANYA DITUTUP LEWAT TOMBOL X / tombol aksinya — klik di luar popup (backdrop), tombol Escape, dan klik luar popover suara tidak lagi menutupnya.
+14. LAYOUT FIX / TETAP SAMA DI SEMUA PERANGKAT: panel misi SELALU di sisi kanan panggung 3D (tidak pernah turun ke bawah) di HP lanskap, tablet, PC, maupun laptop; kartu judul layar pembuka selalu di kanan; kepadatan ringkas otomatis untuk layar pendek; ukuran menyusut mulus lewat clamp() tanpa mengubah struktur.
+15. Tidak ada perubahan lain di luar butir-butir di atas.

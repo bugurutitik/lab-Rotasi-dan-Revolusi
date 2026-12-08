@@ -36,3 +36,13 @@ REVISI 19 (OTABUMI 3D)
 - Pengaturan suara: slider volume Narasi Pemandu, Musik Latar, dan Efek Suara + tombol nyala/matikan.
 - Aplikasi khusus lanskap: bila dibuka dalam posisi berdiri, muncul layar "MIRINGKAN GADGETMU" sampai perangkat diputar mendatar.
 - Sumber audio narasi ditambahkan pada Sumber Aset di menu Tentang Media (i).
+
+REVISI 20 (OTABUMI 3D)
+- Seluruh narasi dibuat ulang: SATU suara pria id-ID-ArdiNeural, kecepatan -10% (lebih lambat).
+- Tombol "Putar Narasi Misi" dihapus; narasi pengantar misi diputar otomatis saat kartu misi dibuka.
+- Narasi baru: ajakan menjawab soal (sX_mN_soal) & "Jawabanmu betul" (p32_benar) sebelum popup Misi Selesai.
+- Popup hanya ditutup lewat tombol X / tombol aksinya (klik di luar & Escape tidak menutup).
+- Blok "SEBELUM MEMULAI" dihapus dari semua kartu misi; tersisa Tujuan misi.
+- Layout fix: panel misi selalu di sisi kanan di semua perangkat (HP lanskap/tablet/PC/laptop).
+- Lafal khatulistiwa diperbaiki; tulisan status posisi Bulan di Stasiun 3 dihapus.
+- Lihat CHANGELOG.txt untuk rincian lengkap.
