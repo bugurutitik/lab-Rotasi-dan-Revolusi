@@ -122,14 +122,40 @@ const Panels = (() => {
   }
 
 
-  /* ============ Revisi 16 (masukan 8): Modal TENTANG MEDIA (4 tab) ============ */
+  /* ============ Modal TENTANG MEDIA / INFORMASI (5 tab) ============
+     Revisi 16: modal 4 tab. Revisi 22: tombol bantuan terpisah dihapus —
+     Panduan Singkat menjadi tab ke-2 di dalam modal Informasi ini. */
   const TENTANG_TABS = [
     {
       id: 'media', ikon: 'orbit', judul: 'Tentang Media',
       isi: `
         <p><b>OTABUMI 3D — Misi Astronot Jagat Raya</b> (Laboratorium Maya IPAS — Rotasi dan Revolusi Bumi) adalah media pembelajaran interaktif tiga dimensi untuk IPAS Kelas VI Sekolah Dasar. Media ini mengajak murid berperan sebagai Peneliti Muda yang menjelajahi tiga kubah laboratorium: gerak rotasi Bumi dan perbedaan waktu antarwilayah Indonesia, revolusi Bumi dan pergantian musim, serta gerakan Bulan yang menghasilkan fase Bulan dan kunci pasang surut.</p>
         <p>Setiap stasiun berisi <b>tiga misi penyelidikan</b> berurutan: murid menjalankan simulasi tiga dimensi — memutar Bumi, menggeser posisi Bulan pada orbitnya, mengamati bendera penanda di permukaan Bulan — lalu menjawab pertanyaan pemahaman. Langkah pengamatan tercentang hijau secara otomatis ketika bukti pengamatan terpenuhi, sehingga guru dapat memantau kemajuan tiap murid langsung dari aplikasi. Setiap misi juga dilengkapi <b>narasi pemandu bersuara</b> yang dapat diputar ulang kapan saja.</p>
-        <p>Media dirancang dapat dijalankan <b>luring (offline)</b>: cukup buka berkas <i>index.html</i> pada peramban, tanpa instalasi maupun koneksi internet.</p>`
+        <p>Media dirancang dapat dijalankan <b>luring (offline)</b>: cukup buka berkas <i>index.html</i> pada peramban, tanpa instalasi maupun koneksi internet.</p>
+        <div class="unduh-box">
+          <div class="unduh-teks">
+            <b>Unduh Lab Maya (ZIP)</b>
+            <span>Ingin memainkan lab maya ini tanpa internet? Unduh berkas ZIP-nya, ekstrak seluruh isinya ke satu folder, lalu buka <i>index.html</i>. Seluruh fitur — simulasi tiga dimensi, narasi pemandu, musik, dan kuis — berjalan luring tanpa instalasi.</span>
+          </div>
+          <a class="btn primary unduh-btn" href="unduh/OTABUMI-3D-lab-maya.zip" download="OTABUMI 3D - Misi Astronot Jagat Raya.zip">${iconSVG('download', 18)}<span>Unduh ZIP Lab Maya</span></a>
+        </div>`
+    },
+    {
+      /* Revisi 22: Panduan Singkat dipindah dari tombol bantuan terpisah
+         menjadi tab di dalam modal Informasi. */
+      id: 'panduan', ikon: 'help', judul: 'Panduan Singkat',
+      isi: `
+        <div class="help-grid">
+          <div><b>Pilih stasiun:</b> Klik stasiun tujuan. Astronot akan berpindah otomatis.</div>
+          <div><b>Pilih tujuan:</b> klik salah satu stasiun / kapal induk</div>
+          <div><b>Putar pandangan:</b> seret kanvas dengan mouse kiri / 1 jari</div>
+          <div><b>Pan (geser pandangan):</b> drag tombol kanan, tahan Shift + drag, atau geser 2 jari bersamaan</div>
+          <div><b>Zoom:</b> scroll, cubit dua jari, atau tombol + / −</div>
+          <div><b>Layar penuh:</b> tekan tombol layar penuh di pojok kanan atas</div>
+          <div><b>Alur misi:</b> Kartu Misi → Daftar Penyelidikan (lakukan eksperimennya dulu, lalu jawab soalnya)</div>
+          <div><b>Daftar Penyelidikan:</b> lakukan eksperimen di lab supaya langkahnya menyala — soalnya terbuka setelah eksperimen selesai</div>
+          <div><b>Hadiah:</b> selesaikan 3 stasiun untuk membuka Kapal Induk Refleksi</div>
+        </div>`
     },
     {
       id: 'referensi', ikon: 'book', judul: 'Referensi',
@@ -150,7 +176,7 @@ const Panels = (() => {
           <li><b>Model &amp; elemen 3D</b>: Bumi, Bulan, Matahari, planet, astronot, kapal induk, kubah laboratorium, dan seluruh properti adegan — dibangun dari primitif geometri Three.js.</li>
           <li><b>Tekstur</b>: peta Bumi siang, peta zona waktu WIB/WITA/WIT, permukaan Bulan, Matahari, dan planet — digambar secara prosedural.</li>
           <li><b>Audio</b>: musik latar dan seluruh efek suara (klik, sapuan, bintang, salah) — disintesis melalui Web Audio API.</li>
-          <li><b>Audio narasi pemandu</b>: seluruh narasi pemandu (pembuka, tujuan, ruang angkasa, pengantar misi, ajakan menjawab soal, jawaban benar, kesimpulan kegiatan, menu, hingga kemenangan) dihasilkan melalui <b>Microsoft Edge Text-to-Speech (edge-tts)</b> memakai satu suara neural pria bahasa Indonesia <i>id-ID-ArdiNeural</i> agar karakter pemandu konsisten di seluruh halaman, berkas MP3 tersimpan di folder <i>narasi/</i> dan teks lengkapnya di folder <i>teks_narasi/</i>. Voice disintesis oleh layanan <i>Microsoft Azure Neural TTS</i>.</li>
+          <li><b>Audio narasi pemandu</b>: seluruh narasi pemandu dihasilkan melalui <b>Microsoft Edge Text-to-Speech (edge-tts)</b> memakai suara neural pria bahasa Indonesia <i>id-ID-ArdiNeural</i>.</li>
           <li><b>Ikon</b>: digambar sebagai SVG khusus media ini.</li>
           <li><b>Font</b>: Rajdhani dan Noto Sans (Google Fonts, lisensi terbuka SIL Open Font License).</li>
         </ul>
@@ -197,6 +223,13 @@ const Panels = (() => {
       tabs.forEach((t, j) => t.classList.toggle('on', j === i));
       body.innerHTML = TENTANG_TABS[i].isi;
       if (typeof AudioSys !== 'undefined') AudioSys.play('flip');
+      /* Revisi 22: tab Panduan Singkat bersuara sendiri (p40_rotate);
+         meninggalkan tab itu menghentikan narasinya. */
+      if (TENTANG_TABS[i].id === 'panduan') {
+        Narasi.play('p40_rotate');
+      } else if (Narasi.playingKey() === 'p40_rotate') {
+        Narasi.stop();
+      }
     }
     tabs.forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
     root.querySelector('[data-close]').addEventListener('click', closeModal);

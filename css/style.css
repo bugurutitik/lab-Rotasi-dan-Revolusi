@@ -345,6 +345,9 @@ body:not(.in-station) #stnExit { display: none; }
 .hud-btn .ic { color: var(--cyan); }
 .hud-btn.off .ic { color: var(--tx3); }
 .hud-btn-t { font-family: var(--font-ui); font-weight: 700; font-size: 13.5px; }
+/* Revisi 22: tombol HUD ikon-saja (layar penuh, reset misi, buku saku,
+   informasi, narasi, suara) — kotak seragam 38x38, tanpa teks. */
+.hud-btn.icon-only { width: 38px; padding: 0; justify-content: center; }
 
 /* ---------------- Chip petunjuk bawah ---------------- */
 #hintBar {
@@ -449,6 +452,23 @@ body:not(.in-station) #stnExit { display: none; }
   border: 1px solid rgba(183, 155, 255, .45);
   white-space: nowrap;
 }
+
+/* ---- Revisi 22: Kalender Fase Bulan di kotak pengamatan kiri-atas
+       (tepat di seberang jendela teleskop yang berada di kanan-atas).
+       Hanya tampil saat tombol "Kalender Fase" pada Misi 3 ditekan. ---- */
+.kal-card {
+  position: absolute; top: 18px; left: 18px; z-index: 32;
+  width: 252px; margin: 0;
+  pointer-events: none;            /* informasional — seret kanvas tetap lancar */
+  background: rgba(7, 16, 38, .88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(183, 155, 255, .4);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .55), 0 0 22px rgba(120, 80, 255, .14);
+}
+.kal-card .card-title { font-size: 13px; }
+.kal-card .fase-item canvas { width: 34px; height: 34px; }
+.kal-card .fase-item span { font-size: 10.3px; }
+.kal-card .card-note { font-size: 10.8px; line-height: 1.4; }
 
 /* ---- overlay jam 3 zona (stasiun 1) ---- */
 .clock-overlay {
@@ -799,16 +819,8 @@ button.opt:disabled { cursor: default; opacity: .55; }
   box-shadow: 0 0 14px rgba(57, 255, 158, .22);
 }
 .opt.right .ob { color: var(--green); background: rgba(57, 255, 158, .15); border-color: rgba(57, 255, 158, .5); }
-.q-ex {
-  display: flex; gap: 6px; align-items: flex-start;
-  padding: 7px 10px; border-radius: 9px;
-  font-size: 12.1px; line-height: 1.42; color: #ffe9c2;
-  background: rgba(58, 42, 12, .42);
-  border: 1px solid rgba(255, 176, 46, .38);
-}
-.q-ex .ic { color: var(--amber); flex: none; margin-top: 1px; }
-.quiz-q.done .q-ex { display: flex; }
-.quiz-q:not(.done) .q-ex { display: none; }
+/* Revisi 22: seluruh aturan .q-ex (kotak penjelasan kuning di bawah
+   pilihan jawaban) DIHAPUS — penjelasan cukup pada popup kesimpulan misi. */
 
 /* ---- kontrol panel ---- */
 .ctrl-row { display: flex; flex-direction: column; gap: 3px; }
@@ -1404,15 +1416,32 @@ body.in-station #stnView { top: 58px; }
 .tentang-modal .saku-body p { line-height: 1.65; }
 .tentang-modal .dev-info { flex: 1 1 360px; }
 
-/* kegiatan berurutan: kegiatan berikutnya terkunci sampai yang sebelumnya selesai */
-.step-lock-note {
-  display: none; align-items: center; gap: 5px;
-  font-style: normal; font-size: 11px; font-weight: 800;
-  color: #ffb02e; letter-spacing: .02em;
+/* Revisi 23: kotak unduh ZIP lab maya pada tab Tentang Media — pemain
+   mengunduh seluruh aplikasi lalu memainkannya luring. */
+.unduh-box {
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  margin-top: 14px; padding: 14px 16px;
+  border: 1px solid rgba(127, 230, 255, .35); border-radius: 14px;
+  background: linear-gradient(135deg, rgba(18, 32, 54, .92), rgba(10, 22, 40, .92));
 }
+.unduh-box .unduh-teks { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+.unduh-box .unduh-teks b { color: #7fe6ff; font-family: var(--font-disp); font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+.unduh-box .unduh-teks span { color: var(--tx2); font-size: 13px; line-height: 1.55; }
+.unduh-box .unduh-btn { flex: none; text-decoration: none; }
+
+/* kegiatan berurutan: kegiatan berikutnya terkunci sampai yang sebelumnya selesai.
+   Revisi 23: catatan "Selesaikan kegiatan sebelumnya dulu" dan "Dengarkan
+   narasinya dulu" DIHAPUS — kegiatan terkunci hanya tampak redup dengan
+   tombol & penggeser nonaktif, tanpa tulisan tambahan. */
 .inv-steps li.step-locked { opacity: .58; }
-.inv-steps li.step-locked .step-lock-note { display: inline-flex; }
 .inv-steps li.step-locked .step-range { filter: grayscale(1); }
+/* Revisi 23: tata letak langkah baru — AJAKAN MENEKAN TOMBOL (step-pre)
+   di paling atas, tombol/penggeser di tengah, INSTRUKSI PENGAMATAN
+   (step-obs) di bawahnya. */
+.step-pre {
+  font-weight: 800; color: #ffdf9e; letter-spacing: .01em;
+}
+.step-obs { color: var(--tx2); }
 .step-action:disabled, .step-range:disabled {
   opacity: .45; cursor: not-allowed; filter: grayscale(.6);
 }

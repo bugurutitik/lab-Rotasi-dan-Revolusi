@@ -77,11 +77,11 @@ const Stasiun2 = (() => {
       ringkasan: 'Amati lintasan orbit Bumi mengelilingi Matahari. Pilih beberapa posisi Bumi, lalu jalankan simulasi satu tahun.',
       tujuan: 'Menjelaskan pengertian revolusi Bumi dan waktu yang diperlukan untuk satu kali revolusi.',
       langkah: [
-        { f: 'maret', t: 'Amati posisi Bumi pada bulan Maret.', action: 'month-mar', actionLabel: 'Maret' },
-        { f: 'juni', t: 'Amati posisi Bumi pada bulan Juni.', action: 'month-jun', actionLabel: 'Juni' },
-        { f: 'september', t: 'Amati posisi Bumi pada bulan September.', action: 'month-sep', actionLabel: 'September' },
-        { f: 'desember', t: 'Amati posisi Bumi pada bulan Desember.', action: 'month-dec', actionLabel: 'Desember' },
-        { f: 'tahun', t: 'Jalankan simulasi hingga Bumi menyelesaikan satu putaran mengelilingi Matahari. Gunakan penggeser percepatan bila ingin lebih cepat.', action: 'year', actionLabel: 'Revolusi 1 Tahun', control: 'revspeed' }
+        { f: 'maret', pre: 'Tekan tombol Maret.', t: 'Amati posisi Bumi pada bulan Maret.', action: 'month-mar', actionLabel: 'Maret', pause: 4500 },
+        { f: 'juni', pre: 'Tekan tombol Juni.', t: 'Amati posisi Bumi pada bulan Juni.', action: 'month-jun', actionLabel: 'Juni', pause: 4500 },
+        { f: 'september', pre: 'Tekan tombol September.', t: 'Amati posisi Bumi pada bulan September.', action: 'month-sep', actionLabel: 'September', pause: 4500 },
+        { f: 'desember', pre: 'Tekan tombol Desember.', t: 'Amati posisi Bumi pada bulan Desember.', action: 'month-dec', actionLabel: 'Desember', pause: 4500 },
+        { f: 'tahun', pre: 'Tekan tombol revolusi satu tahun. Gunakan penggeser percepat bila ingin lebih cepat.', t: 'Amati Bumi hingga menyelesaikan satu putaran mengelilingi Matahari.', action: 'year', actionLabel: 'Revolusi 1 Tahun', control: 'revspeed', pause: 6000 }
       ],
       soal: [{ opts: [
         'Revolusi Bumi adalah gerakan Bumi mengelilingi Matahari selama sekitar 365¼ hari atau satu tahun.',
@@ -94,11 +94,11 @@ const Stasiun2 = (() => {
       ringkasan: 'Pilih posisi Maret, Juni, September, dan Desember. Bandingkan musim di Jepang, Australia, dan Indonesia.',
       tujuan: 'Menjelaskan pergantian musim di wilayah empat musim serta musim hujan dan kemarau di Indonesia.',
       langkah: [
-        { f: 'semi', t: 'Pilih Maret dan amati musim semi di Jepang.', action: 'month-mar', actionLabel: 'Maret' },
-        { f: 'panas', t: 'Pilih Juni; bandingkan musim panas di Jepang dengan musim dingin di Australia.', action: 'month-jun', actionLabel: 'Juni' },
-        { f: 'gugur', t: 'Pilih September dan amati musim gugur di Jepang.', action: 'month-sep', actionLabel: 'September' },
-        { f: 'dingin', t: 'Pilih Desember; bandingkan musim dingin di Jepang dengan musim panas di Australia.', action: 'month-dec', actionLabel: 'Desember' },
-        { f: 'hujanDanKemarau', t: 'Jalankan revolusi Bumi dan amati kartu Indonesia dari Januari hingga Desember. Perhatikan kapan musim hujan dan kemarau berlangsung.', action: 'year-seasons', actionLabel: 'Musim Indonesia', control: 'revspeed' }
+        { f: 'semi', pre: 'Tekan tombol Maret.', t: 'Amati musim semi di Jepang.', action: 'month-mar', actionLabel: 'Maret', pause: 5000 },
+        { f: 'panas', pre: 'Tekan tombol Juni.', t: 'Bandingkan musim panas di Jepang dengan musim dingin di Australia.', action: 'month-jun', actionLabel: 'Juni', pause: 6000 },
+        { f: 'gugur', pre: 'Tekan tombol September.', t: 'Amati musim gugur di Jepang.', action: 'month-sep', actionLabel: 'September', pause: 5000 },
+        { f: 'dingin', pre: 'Tekan tombol Desember.', t: 'Bandingkan musim dingin di Jepang dengan musim panas di Australia.', action: 'month-dec', actionLabel: 'Desember', pause: 6000 },
+        { f: 'hujanDanKemarau', pre: 'Tekan tombol musim Indonesia.', t: 'Amati kartu Indonesia dari Januari hingga Desember. Perhatikan kapan musim hujan dan musim kemarau berlangsung.', action: 'year-seasons', actionLabel: 'Musim Indonesia', control: 'revspeed', pause: 8000 }
       ],
       soal: [{ opts: [
         'Revolusi Bumi bersama kemiringan sumbu Bumi sekitar 23,5° menyebabkan perbedaan musim di berbagai wilayah.',
@@ -111,9 +111,9 @@ const Stasiun2 = (() => {
       ringkasan: 'Bandingkan posisi Bumi pada bulan Juni dan Desember. Perhatikan durasi siang dan malam di belahan Bumi utara dan selatan.',
       tujuan: 'Menjelaskan bahwa kemiringan sumbu Bumi dan revolusinya menyebabkan perbedaan lama siang dan malam di berbagai wilayah.',
       langkah: [
-        { f: 'durasi', t: 'Bandingkan kartu durasi siang dan malam di Jepang, Australia, dan Indonesia.', action: 'show-locations', actionLabel: 'Tampilkan Kartu' },
-        { f: 'jun', t: 'Pilih Juni. Bandingkan lama siang di Jepang (belahan Bumi utara) dan Australia (belahan Bumi selatan): Jepang mengalami siang lebih panjang, sedangkan Australia mengalami siang lebih pendek.', action: 'month-jun', actionLabel: 'Juni' },
-        { f: 'des', t: 'Pilih Desember, lalu bandingkan dengan Juni. Amati Jepang (utara) dan Australia (selatan): di Jepang siang lebih pendek daripada Juni, sedangkan di Australia siang lebih panjang daripada Juni.', action: 'month-dec', actionLabel: 'Desember' }
+        { f: 'durasi', pre: 'Tekan tombol tampilkan kartu.', t: 'Bandingkan kartu durasi siang dan malam di Jepang, Australia, dan Indonesia.', action: 'show-locations', actionLabel: 'Tampilkan Kartu', pause: 7000 },
+        { f: 'jun', pre: 'Tekan tombol Juni.', t: 'Bandingkan lama siang di Jepang (belahan Bumi utara) dan Australia (belahan Bumi selatan): Jepang mengalami siang lebih panjang, sedangkan Australia mengalami siang lebih pendek.', action: 'month-jun', actionLabel: 'Juni', pause: 7000 },
+        { f: 'des', pre: 'Tekan tombol Desember.', t: 'Bandingkan dengan Juni. Amati Jepang (utara) dan Australia (selatan): di Jepang siang lebih pendek daripada Juni, sedangkan di Australia siang lebih panjang daripada Juni.', action: 'month-dec', actionLabel: 'Desember', pause: 7000 }
       ],
       soal: [{ opts: [
         'Kemiringan sumbu Bumi dan revolusi menyebabkan wilayah tertentu menerima cahaya Matahari lebih lama pada waktu yang berbeda.',

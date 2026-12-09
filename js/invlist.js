@@ -133,7 +133,7 @@ const InvList = (() => {
               <div class="inv-do-h">${iconSVG('flask', 15)} <span>LAKUKAN EKSPERIMEN INI DI LAB:</span></div>
               <ul class="inv-steps">
                 ${it.langkah.map((s, j) => `
-                  <li id="st_${stId}_${i}_${j}">${iconSVG('target', 15)}<div class="step-content"><span>${s.t}</span><em class="step-lock-note">${iconSVG('lock', 12)} Selesaikan kegiatan sebelumnya dulu</em>${s.action ? `<button type="button" class="btn small step-action" data-action="${s.action}" data-step="${j}">${iconSVG('play', 14)}<span>${s.actionLabel || 'Lakukan aktivitas'}</span></button>` : ''}${s.action2 ? `<button type="button" class="btn small step-action step-action-secondary" data-action="${s.action2}" data-step="${j}">${iconSVG('pause', 14)}<span>${s.action2Label || 'Lakukan aktivitas'}</span></button>` : ''}${s.control ? renderStepControl(s.control) : ''}</div></li>`).join('')}
+                  <li id="st_${stId}_${i}_${j}">${iconSVG('target', 15)}<div class="step-content">${s.pre ? `<span class="step-pre">${s.pre}</span>` : ''}${s.action ? `<button type="button" class="btn small step-action" data-action="${s.action}" data-step="${j}">${iconSVG('play', 14)}<span>${s.actionLabel || 'Lakukan aktivitas'}</span></button>` : ''}${s.action2 ? `<button type="button" class="btn small step-action step-action-secondary" data-action="${s.action2}" data-step="${j}">${iconSVG('pause', 14)}<span>${s.action2Label || 'Lakukan aktivitas'}</span></button>` : ''}${s.control ? renderStepControl(s.control) : ''}${s.t ? `<span class="step-obs">${s.t}</span>` : ''}</div></li>`).join('')}
               </ul>
             </div>
             <div class="inv-q" id="invq_${stId}_${i}"></div>
@@ -145,9 +145,80 @@ const InvList = (() => {
 
     /* ---------- Revisi 17: kegiatan BERURUTAN ----------
        Kegiatan ke-(j+1) baru aktif jika kegiatan sebelumnya sudah selesai
-       (ditandai hijau). Misi yang sudah tuntas dibuka seluruhnya. */
+       (ditandai hijau). Misi yang sudah tuntas dibuka seluruhnya.
+       Revisi 22: kegiatan berikutnya juga TIDAK AKTIF sebelum narasi
+       selesai — lihat waitNext / lockStep di bawah. */
+    let waitNext = null;   /* { i, j, act } aksi yang menunggu narasi tuntas (j=-1 → soal) */
+    let lockStep = null;   /* { i, j, key } kegiatan yang narasinya sedang berbunyi */
+    /* Revisi 24: JEDA PENGAMATAN — setelah narasi pengamatan suatu kegiatan
+       selesai, aplikasi DIALOG DULU (jeda) selama waktu yang wajar pemain
+       butuhkan untuk mengamati (field `pause` dalam ms pada definisi langkah;
+       default 6 detik), baru narasi ajakan kegiatan berikutnya berbunyi:
+       "Kalau kamu sudah selesai mengamati, selanjutnya tekan tombol …".
+       Selama jeda, kegiatan berikutnya tetap terkunci (redup). */
+    let waitTimer = null;  /* setTimeout jeda pengamatan yang sedang berjalan */
+
+    function clearWaitTimer() {
+      if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
+    }
+
+    /* Lama jeda pengamatan untuk langkah (i, j) — dari field `pause`. */
+    function obsPauseMs(i, j) {
+      const step = (INV[i] && INV[i].langkah) ? INV[i].langkah[j] : null;
+      return (step && step.pause) ? step.pause : 6000;
+    }
+    /* Revisi 23: narasi kegiatan DUA BAGIAN — bagian 1 (ajakan menekan
+       tombol, berkas sN_mK_aL_act) diputar saat kegiatan terbuka; bagian 2
+       (instruksi pengamatan, berkas sN_mK_aL) diputar SETELAH tombol utama
+       kegiatan itu ditekan. Kegiatan tanpa tombol (hanya penggeser) tetap
+       memakai SATU narasi gabungan (berkas aL tanpa _act). */
+    const obsPlayed = new Set();   /* kegiatan yang narasi bagian 2-nya sudah berbunyi */
+
+    function stepNarasiKeys(i, j) {
+      const step = (INV[i] && INV[i].langkah) ? INV[i].langkah[j] : null;
+      const base = 's' + stId[1] + '_m' + (i + 1) + '_a' + (j + 1);
+      return { act: (step && step.action) ? base + '_act' : base, obs: base };
+    }
+
+    /* Narasi kegiatan sebelumnya sudah tuntas → beri JEDA PENGAMATAN yang
+       relevan (Revisi 24), baru aksi berikutnya berjalan (narasi ajakan
+       kegiatan berikutnya "Kalau kamu sudah selesai mengamati …" / narasi
+       soal). Dipanggil rutin dari refreshStepLocks. waitNext tetap terpasang
+       selama jeda agar kegiatan berikutnya tetap terkunci. */
+    function settleNarasiWait() {
+      if (!waitNext || waitTimer) return;  /* sedang menjeda pengamatan */
+      if (Narasi.playingKey()) return;     /* narasi masih berbunyi — tunggu */
+      const w = waitNext;
+      /* kegiatan yang pengamatannya baru saja selesai: kegiatan sebelum
+         target (j = -1 → soal → kegiatan terakhir misi) */
+      const prevJ = (w.j === -1) ? (INV[w.i].langkah.length - 1) : (w.j - 1);
+      const pause = (prevJ >= 0) ? obsPauseMs(w.i, prevJ) : 0;
+      waitTimer = setTimeout(() => {
+        waitTimer = null;
+        if (waitNext !== w) return;          /* navigasi mengganti antrean */
+        if (!document.body.classList.contains('in-station')) {
+          waitNext = null;                  /* pemain keluar stasiun */
+          return;
+        }
+        if (activeIndex !== w.i) {           /* kartu misi lain dibuka */
+          waitNext = null;
+          return;
+        }
+        waitNext = null;
+        if (w.act) w.act();
+        else if (!st.exp[w.i] && !st.ans[w.i]) playStepNarasi(w.i, w.j);
+      }, pause);
+    }
+
     function stepLocked(i, j) {
       if (st.exp[i] || st.ans[i]) return false;
+      /* Revisi 22: kegiatan berikutnya menunggu narasi kegiatan
+         sebelumnya tuntas */
+      if (waitNext && waitNext.i === i && waitNext.j === j) return true;
+      /* Revisi 22: kegiatan terkunci selama narasinya sendiri
+         masih berbunyi (tombol & penggeser tidak aktif dulu) */
+      if (lockStep && lockStep.i === i && lockStep.j === j
+          && Narasi.playingKey() === lockStep.key) return true;
       for (let k = 0; k < j; k++) {
         const prev = el(`st_${stId}_${i}_${k}`);
         if (!prev || !prev.classList.contains('ok')) return true;
@@ -156,11 +227,14 @@ const InvList = (() => {
     }
     function refreshStepLocks(i) {
       if (!INV[i]) return;
+      settleNarasiWait();
       INV[i].langkah.forEach((_, j) => {
         const li = el(`st_${stId}_${i}_${j}`);
         if (!li) return;
         const lock = stepLocked(i, j);
         li.classList.toggle('step-locked', lock);
+        /* Revisi 23: catatan "Dengarkan narasinya dulu" dihapus — kegiatan
+           terkunci hanya tampak redup, tombol & penggesernya nonaktif. */
         li.querySelectorAll('button.step-action, input.step-range').forEach(x => {
           x.disabled = lock;
           x.setAttribute('aria-disabled', lock ? 'true' : 'false');
@@ -195,6 +269,8 @@ const InvList = (() => {
       if (on === false && activeIndex === i) activeIndex = -1;
       if (on !== false && !wasOpen) {
         activeIndex = i;
+        waitNext = null;      /* Revisi 22: navigasi membatalkan antrean tunggu narasi */
+        clearWaitTimer();     /* Revisi 24: jeda pengamatan pun ikut dibatalkan */
         INV.forEach((_, j) => {
           if (j === i) return;
           const c = el(`inv_${stId}_${j}`);
@@ -231,7 +307,25 @@ const InvList = (() => {
     }
     function playStepNarasi(i, j) {
       if (j < 0 || !INV[i] || !INV[i].langkah[j]) return;
-      Narasi.play('s' + stId[1] + '_m' + (i + 1) + '_a' + (j + 1));
+      const keys = stepNarasiKeys(i, j);
+      const step = INV[i].langkah[j];
+      /* Revisi 23: bila tombol utamanya SUDAH pernah ditekan (kegiatan
+         setengah jalan dibuka ulang), langsung putar bagian 2 (pengamatan). */
+      const mainDone = step.action && actionDone.has(i + ':' + j + ':' + step.action);
+      const key = mainDone ? keys.obs : keys.act;
+      const li = el(`st_${stId}_${i}_${j}`);
+      const sudah = li && li.classList.contains('ok');
+      /* Revisi 22: selama narasi kegiatan ini berbunyi, tombol dan
+         penggesernya belum aktif — kegiatan baru bisa dikerjakan
+         setelah narasinya selesai. */
+      lockStep = sudah ? null : { i, j, key };
+      refreshStepLocks(i);
+      Narasi.play(key, () => {
+        if (lockStep && lockStep.key === key) {
+          lockStep = null;
+          refreshStepLocks(i);
+        }
+      });
     }
 
     function nextOpen(from) {
@@ -322,7 +416,10 @@ const InvList = (() => {
       const it = INV[i];
 
       if (st.ans[i]) {
-        /* tampilan selesai: jawaban benar + penjelasan */
+        /* tampilan selesai: jawaban benar.
+           Revisi 22: kotak penjelasan kuning (q-ex) DIHAPUS dari bawah
+           pilihan jawaban — penjelasan cukup dibacakan pada popup
+           KESIMPULAN MISI yang muncul setelah menjawab benar. */
         box.innerHTML = it.soal.map((Q, k) => `
           <div class="quiz-q done">
             ${it.soal.length > 1 || (Q.q && Q.q !== it.tanya)
@@ -332,7 +429,6 @@ const InvList = (() => {
               <div class="opt${oi === Q.correct ? ' right' : ''}">
                 <span class="ob">${'ABCDE'[pos] || pos + 1}</span><span>${Q.opts[oi]}</span>
               </div>`).join('')}
-            <div class="q-ex">${iconSVG('bulb', 14)} ${Q.ex}</div>
           </div>`).join('');
         return;
       }
@@ -358,7 +454,6 @@ const InvList = (() => {
             <button class="opt" data-i="${i}" data-k="${k}" data-o="${oi}" type="button">
               <span class="ob">${'ABCDE'[pos] || pos + 1}</span><span>${Q.opts[oi]}</span>
             </button>`).join('')}
-          <div class="q-ex">${iconSVG('bulb', 14)} ${Q.ex}</div>
         </div>`).join('');
     }
 
@@ -417,6 +512,17 @@ const InvList = (() => {
         }
         const i = +actionBtn.closest('.inv').id.split('_').pop();
         const j = +actionBtn.dataset.step;
+        /* Revisi 23: tombol UTAMA kegiatan ditekan → putar narasi bagian 2
+           (instruksi pengamatan) SATU KALI untuk kegiatan ini. */
+        const stepDef0 = INV[i].langkah[j];
+        if (stepDef0.action && actionBtn.dataset.action === stepDef0.action
+            && !obsPlayed.has(i + ':' + j)) {
+          obsPlayed.add(i + ':' + j);
+          /* Revisi 24: saat narasi pengamatan SELESAI (atau gagal bunyi),
+             segarkan kunci langkah — antrean jeda pengamatan langsung
+             berjalan tanpa menunggu tick pembaruan berikutnya. */
+          Narasi.play(stepNarasiKeys(i, j).obs, () => { refreshStepLocks(i); });
+        }
         const key = i + ':' + j + ':' + actionBtn.dataset.action;
         actionBtn.classList.add('green');
         const delay = ['flag-toggle', 'solar-mode'].includes(actionBtn.dataset.action) ? 5000 : 0;
@@ -554,13 +660,27 @@ const InvList = (() => {
       if (marker && !wasDone) marker.outerHTML = iconSVG('check', 15);
       /* Revisi 21: satu kegiatan baru saja selesai → kegiatan BERIKUTNYA
          terbuka; putar narasinya. (Kegiatan terakhir → -1, narasi soal
-         diputar oleh update(); misi tuntas/terkunci tidak bersuara.) */
+         diputar oleh update(); misi tuntas/terkunci tidak bersuara.)
+         Revisi 22: bila narasi kegiatan yang BARU SELESAI ini masih
+         berbunyi, kegiatan berikutnya TIDAK AKTIF dulu — narasi dibiarkan
+         tuntas, baru kegiatan berikutnya bersuara dan aktif. */
       if (!wasDone && li.id && li.id.indexOf('st_') === 0) {
         const p = li.id.split('_');          /* st_s1_0_2 */
         const mi = +p[2];
+        const mj = +p[3];
         if (!isNaN(mi) && mi === activeIndex && started.has(mi)
             && !st.exp[mi] && !st.ans[mi]) {
-          playStepNarasi(mi, firstOpenStep(mi));
+          const nj = firstOpenStep(mi);
+          if (nj >= 0) {
+            /* Revisi 24: transisi ke kegiatan berikutnya SELALU lewat antrean
+               tunggu — narasi pengamatan kegiatan ini diselesaikan dulu,
+               lalu diberi jeda pengamatan yang relevan, baru narasi ajakan
+               kegiatan berikutnya ("Kalau kamu sudah selesai mengamati …")
+               berbunyi dan tombolnya aktif. (Sebelumnya: bila narasi sedang
+               tidak berbunyi, narasi berikutnya langsung diputar.) */
+            waitNext = { i: mi, j: nj };
+            refreshStepLocks(mi);
+          }
         }
       }
     }
@@ -599,8 +719,17 @@ const InvList = (() => {
           Journal.log(stId, 'Eksperimen P' + (i + 1) + ' selesai', 'Semua langkah eksperimen dilakukan');
           /* Revisi 20: saat pilihan jawaban soal muncul, narasi mengajak
              menjawab — "Sekarang, setelah melakukan eksperimen, saatnya
-             menjawab pertanyaannya: ... Pilih satu jawaban dari tiga pilihan!" */
-          Narasi.play('s' + stId[1] + '_m' + (i + 1) + '_soal');
+             menjawab pertanyaannya: ... Pilih satu jawaban dari tiga pilihan!"
+             Revisi 22: bila narasi kegiatan terakhir masih berbunyi,
+             narasi soal MENUNGGU narasi itu tuntas (tidak saling memotong).
+             Revisi 24: narasi soal juga diberi JEDA PENGAMATAN dulu setelah
+             narasi kegiatan terakhir selesai — lewat antrean tunggu yang
+             sama dengan transisi antarkegiatan. */
+          const soalKey = 's' + stId[1] + '_m' + (i + 1) + '_soal';
+          waitNext = { i, j: -1, act: () => {
+            if (activeIndex === i && !st.ans[i]) Narasi.play(soalKey);
+          } };
+          refreshStepLocks(i);
         }
         refreshStepLocks(i);
       });

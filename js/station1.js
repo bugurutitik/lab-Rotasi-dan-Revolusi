@@ -68,9 +68,9 @@ const Stasiun1 = (() => {
       ringkasan: 'Kamu akan mengamati Bumi dari luar angkasa, lalu menjalankan putarannya untuk mengenali gerakan Bumi pada porosnya.',
       tujuan: 'Menjelaskan pengertian rotasi Bumi, arah rotasinya, dan waktu yang diperlukan untuk satu kali rotasi.',
       langkah: [
-        { f: 'putar', t: 'Jalankan Bumi, amati arah putarannya pada poros, lalu ubah kecepatannya untuk membandingkan simulasi.', action: 'rotate', actionLabel: 'Putar Bumi', control: 'speed' },
-        { f: 'sumbu', t: 'Tampilkan garis sumbu untuk melihat poros khayal dari Kutub Utara ke Kutub Selatan.', action: 'axis', actionLabel: 'Garis Sumbu' },
-        { f: 'balik', t: 'Coba BALIKKAN arah rotasi Bumi menjadi searah jarum jam, lalu amati dari mana Matahari seolah terbit. Setelah itu, kembalikan rotasi Bumi ke arah aslinya: berlawanan arah jarum jam bila dilihat dari Kutub Utara — dari barat ke timur.', action: 'dir-flip', actionLabel: 'Balik Arah' }
+        { f: 'putar', pre: 'Tekan tombol putar Bumi, lalu atur kecepatannya dengan penggeser di bawah.', t: 'Amati arah putaran Bumi pada porosnya, lalu bandingkan simulasinya pada kecepatan yang berbeda.', action: 'rotate', actionLabel: 'Putar Bumi', control: 'speed', pause: 7000 },
+        { f: 'sumbu', pre: 'Tekan tombol garis sumbu.', t: 'Amati poros khayal dari Kutub Utara ke Kutub Selatan.', action: 'axis', actionLabel: 'Garis Sumbu', pause: 5000 },
+        { f: 'balik', pre: 'Tekan tombol balik arah.', t: 'Amati dari mana Matahari seolah terbit. Setelah itu, tekan tombolnya sekali lagi untuk mengembalikan rotasi Bumi ke arah aslinya: berlawanan arah jarum jam bila dilihat dari Kutub Utara — dari barat ke timur.', action: 'dir-flip', actionLabel: 'Balik Arah', pause: 7000 }
       ],
       soal: [{ opts: [
         'Rotasi Bumi adalah perputaran Bumi pada porosnya dari barat ke timur selama kira-kira 24 jam.',
@@ -83,8 +83,8 @@ const Stasiun1 = (() => {
       ringkasan: 'Amati bagian Bumi yang terkena cahaya Matahari. Ikuti penanda pengamat ketika Bumi berputar dan perhatikan perubahan keadaan langit.',
       tujuan: 'Menjelaskan terjadinya siang dan malam serta gerak semu harian Matahari akibat rotasi Bumi.',
       langkah: [
-        { f: 'siangMalam', t: 'Ikuti penanda Jakarta saat terkena cahaya Matahari (siang) dan saat membelakangi cahaya (malam).', action: 'follow-jakarta', actionLabel: 'Ikuti Jakarta' },
-        { f: 'gerakSemu', t: 'Amati gerak semu harian: Matahari tampak terbit di timur dan bergerak ke barat.', action: 'sun-path', actionLabel: 'Gerak Semu' }
+        { f: 'siangMalam', pre: 'Tekan tombol ikuti Jakarta.', t: 'Ikuti penanda Jakarta saat terkena cahaya Matahari (siang) dan saat membelakangi cahaya (malam).', action: 'follow-jakarta', actionLabel: 'Ikuti Jakarta', pause: 8000 },
+        { f: 'gerakSemu', pre: 'Tekan tombol gerak semu.', t: 'Amati gerak semu harian: Matahari tampak terbit di timur dan bergerak ke barat.', action: 'sun-path', actionLabel: 'Gerak Semu', pause: 6000 }
       ],
       soal: [{ opts: [
         'Rotasi Bumi menyebabkan pergantian siang dan malam; Matahari tampak bergerak dari timur ke barat karena gerak semu harian.',
@@ -97,8 +97,8 @@ const Stasiun1 = (() => {
       ringkasan: 'Bandingkan posisi Jakarta, Makassar, dan Jayapura pada Bumi. Buka peta zona waktu dan perhatikan tiga jam digital.',
       tujuan: 'Menjelaskan hubungan rotasi Bumi dengan perbedaan waktu serta mengenali WIB, WITA, dan WIT.',
       langkah: [
-        { f: 'peta', t: 'Buka peta dan kenali pembagian wilayah Indonesia menjadi WIB, WITA, dan WIT. Perhatikan garis putus-putus yang menjadi batas antarzona.', action: 'zone-map', actionLabel: 'Peta Zona Waktu' },
-        { f: 'timur', t: 'Tampilkan perbandingan jam Jakarta (WIB) dan Jayapura (WIT). Jayapura berada lebih ke timur sehingga waktunya dua jam lebih dahulu. Jalankan waktu, lalu amati bahwa selisih jam tetap dua jam.', action: 'compare-clocks', actionLabel: 'Perbandingan Jam', action2: 'time-run', action2Label: 'Jalankan Waktu' }
+        { f: 'peta', pre: 'Tekan tombol peta zona waktu.', t: 'Kenali pembagian wilayah Indonesia menjadi WIB, WITA, dan WIT. Perhatikan garis putus-putus yang menjadi batas antarzona.', action: 'zone-map', actionLabel: 'Peta Zona Waktu', pause: 7000 },
+        { f: 'timur', pre: 'Tekan tombol perbandingan jam, lalu tekan tombol jalankan waktu.', t: 'Jayapura berada lebih ke timur sehingga waktunya dua jam lebih dahulu. Amati bahwa selisih jam Jakarta dan Jayapura tetap dua jam.', action: 'compare-clocks', actionLabel: 'Perbandingan Jam', action2: 'time-run', action2Label: 'Jalankan Waktu', pause: 7000 }
       ],
       soal: [{ opts: [
         'Karena Bumi berotasi dan Indonesia terbagi menjadi WIB, WITA, dan WIT dengan selisih satu jam.',

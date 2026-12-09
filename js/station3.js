@@ -85,9 +85,9 @@ const Stasiun3 = (() => {
       ringkasan: 'Jalankan Bulan dan amati gerakannya mengelilingi Bumi. Aktifkan tampilan tata surya untuk melihat bahwa Bulan ikut bergerak bersama Bumi mengelilingi Matahari.',
       tujuan: 'Menjelaskan bahwa Bulan adalah satelit alami Bumi yang berotasi, berevolusi mengelilingi Bumi, dan ikut mengelilingi Matahari bersama Bumi.',
       langkah: [
-        { f: 'rotasi', t: 'Amati Bulan berputar pada porosnya. Perhatikan bendera penanda di permukaan Bulan yang ikut berputar.', action: 'moon-rotation', actionLabel: 'Rotasi Bulan', control: 'moonrot' },
-        { f: 'orbit1', t: 'Jalankan Bulan dan amati gerak revolusinya mengelilingi Bumi. Atur kecepatan revolusinya dengan penggeser di bawah.', action: 'moon-run', actionLabel: 'Revolusi Bulan', control: 'moonrev' },
-        { f: 'matahari', t: 'Aktifkan tampilan orbit Matahari dan amati Bumi serta Bulan bergerak bersama.', action: 'solar-mode', actionLabel: 'Orbit Matahari' }
+        { f: 'rotasi', pre: 'Tekan tombol rotasi Bulan.', t: 'Amati Bulan berputar pada porosnya. Perhatikan bendera penanda di permukaan Bulan yang ikut berputar.', action: 'moon-rotation', actionLabel: 'Rotasi Bulan', control: 'moonrot', pause: 8000 },
+        { f: 'orbit1', pre: 'Tekan tombol revolusi Bulan, lalu atur kecepatannya dengan penggeser di bawah.', t: 'Amati gerak revolusi Bulan mengelilingi Bumi.', action: 'moon-run', actionLabel: 'Revolusi Bulan', control: 'moonrev', pause: 7000 },
+        { f: 'matahari', pre: 'Tekan tombol orbit Matahari.', t: 'Amati Bumi serta Bulan bergerak bersama mengelilingi Matahari.', action: 'solar-mode', actionLabel: 'Orbit Matahari', pause: 7000 }
       ],
       soal: [{ opts: [
         'Bulan adalah satelit alami Bumi yang berotasi, berevolusi mengelilingi Bumi, dan ikut mengelilingi Matahari bersama Bumi.',
@@ -100,8 +100,8 @@ const Stasiun3 = (() => {
       ringkasan: 'Tampilkan bendera penanda pada permukaan Bulan. Amati arah bendera ketika Bulan mengelilingi Bumi, lalu samakan kecepatan rotasi dengan revolusinya.',
       tujuan: 'Menjelaskan hubungan antara periode rotasi dan revolusi Bulan yang menyebabkan sisi yang sama selalu menghadap Bumi.',
       langkah: [
-        { f: 'bendera', t: 'Tampilkan bendera penanda di permukaan Bulan, lalu amati arahnya saat Bulan mengelilingi Bumi. Rotasi Bulan masih lebih lambat daripada revolusinya, sehingga bendera tidak selalu menghadap Bumi.', action: 'flag-toggle', actionLabel: 'Bendera Penanda' },
-        { f: 'bukti', t: 'Atur kecepatan rotasi Bulan hingga sama dengan kecepatan revolusinya (1,00x) menggunakan penggeser di bawah, lalu amati apakah sisi Bulan yang sama terus menghadap Bumi.', action: 'tidal-lock', actionLabel: 'Samakan Kecepatan', control: 'moonrot' }
+        { f: 'bendera', pre: 'Tekan tombol bendera penanda.', t: 'Amati arah bendera saat Bulan mengelilingi Bumi. Rotasi Bulan masih lebih lambat daripada revolusinya, sehingga bendera tidak selalu menghadap Bumi.', action: 'flag-toggle', actionLabel: 'Bendera Penanda', pause: 8000 },
+        { f: 'bukti', pre: 'Tekan tombol samakan kecepatan, agar kecepatan rotasi Bulan sama dengan kecepatan revolusinya.', t: 'Amati apakah sisi Bulan yang sama terus menghadap Bumi.', action: 'tidal-lock', actionLabel: 'Samakan Kecepatan', control: 'moonrot', pause: 8000 }
       ],
       soal: [{ opts: [
         'Waktu rotasi Bulan hampir sama dengan waktu revolusinya mengelilingi Bumi, sehingga sisi yang sama menghadap Bumi.',
@@ -114,9 +114,9 @@ const Stasiun3 = (() => {
       ringkasan: 'Geser posisi Bulan pada orbit dan amati melalui teleskop. Perhatikan bagian Bulan yang terkena cahaya Matahari dan terlihat dari Bumi.',
       tujuan: 'Menjelaskan perubahan fase Bulan berdasarkan posisi Bulan terhadap Bumi dan Matahari serta mengenali empat fase utamanya.',
       langkah: [
-        { f: 'teleskop', t: 'Buka jendela teleskop untuk mengamati bagian Bulan yang terang dari Bumi.', action: 'telescope', actionLabel: 'Teleskop' },
-        { f: 'posisi', t: 'Geser posisi Bulan ke sedikitnya empat posisi berbeda pada orbitnya (gunakan penggeser di bawah) sambil memperhatikan teleskop.', control: 'moonorbit' },
-        { f: 'fase4', t: 'Buka kalender untuk mengenali Bulan Baru, Bulan Setengah (Kuartal I), Bulan Purnama, dan Bulan Setengah (Kuartal III).', action: 'phase-calendar', actionLabel: 'Kalender Fase' }
+        { f: 'teleskop', pre: 'Tekan tombol teleskop.', t: 'Amati bagian Bulan yang terang dari Bumi.', action: 'telescope', actionLabel: 'Teleskop', pause: 6000 },
+        { f: 'posisi', pre: 'Geser posisi Bulan ke sedikitnya empat posisi berbeda pada orbitnya menggunakan penggeser di bawah.', t: 'Perhatikan bagian Bulan yang terang melalui teleskop pada setiap posisinya.', control: 'moonorbit', pause: 8000 },
+        { f: 'fase4', pre: 'Tekan tombol kalender fase.', t: 'Kenali Bulan Baru, Bulan Setengah (Kuartal I), Bulan Purnama, dan Bulan Setengah (Kuartal III).', action: 'phase-calendar', actionLabel: 'Kalender Fase', pause: 8000 }
       ],
       soal: [{ opts: [
         'Posisi Bulan terhadap Bumi dan Matahari berubah sehingga bagian terang yang terlihat dari Bumi berbeda.',
@@ -684,10 +684,13 @@ const Stasiun3 = (() => {
         syncFlagBtn();
       }
       if (action === 'phase-calendar') {
+        /* Revisi 22: kartu kalender kini menetap di kotak pengamatan
+           (kiri-atas, seberang teleskop) — cukup tampil/sembunyi,
+           tidak lagi dipindah-pindah ke bawah tombol langkah. */
         const c = el('s3KalCard');
         const b = document.querySelector('#inv_s3 .step-action[data-action="phase-calendar"]');
         const on = !!c && c.hidden;
-        if (c) { c.hidden = !on; if (on && b) b.insertAdjacentElement('afterend', c); }
+        if (c) c.hidden = !on;
         calendarSeen = calendarSeen || on;
         if (b) b.querySelector('span').textContent = on ? 'Sembunyikan Kalender' : 'Buka Kalender';
       }
@@ -714,6 +717,12 @@ const Stasiun3 = (() => {
     if (!built) { build(); buildPhaseStrip(); wire(); }
     SceneMgr.setActive('s3');
     if (astro) astro.setWave();
+    /* Revisi 22: kalender fase selalu disembunyikan saat masuki stasiun
+       (kartunya kini menempel di kotak pengamatan, bukan di panel). */
+    const kalCard = document.getElementById('s3KalCard');
+    if (kalCard) kalCard.hidden = true;
+    const kalBtn = document.querySelector('#inv_s3 .step-action[data-action="phase-calendar"]');
+    if (kalBtn) kalBtn.querySelector('span').textContent = 'Buka Kalender';
     /* buka otomatis kartu penyelidikan pertama yang belum selesai
        (sekaligus menerapkan konteks info + kontrolnya) */
     if (Inv) {

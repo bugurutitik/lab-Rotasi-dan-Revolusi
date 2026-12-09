@@ -67,7 +67,8 @@ const ICON_PATHS = {
   ship: '<path d="M4 10a8 8 0 0 1 16 0v3.5H4Z"/><path d="M12 2v3.5M8.5 20.5h7M10 16.5h4v4h-4Z"/><circle cx="8.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12" r="1" fill="currentColor" stroke="none"/>',
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/>',
   gauge: '<path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14 15.5 9"/><circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none"/><path d="M4 18h16" opacity=".5"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/>'
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/>',
+  download: '<path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5V19a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-3.5"/>'
 };
 
 function iconSVG(name, size) {

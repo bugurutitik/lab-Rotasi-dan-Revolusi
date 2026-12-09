@@ -195,6 +195,14 @@ const App = (() => {
       Hub.enter();
       Hub.pauseInput(false);
       Hub.flyHome();
+      /* Revisi 24: setelah STASIUN SELESAI dan kembali ke halaman angkasa,
+         narasi mengajak memilih stasiun lain (p11_hub_done). Bila SEMUA
+         stasiun telah tuntas, narasi mengarahkan ke Kapal Induk Refleksi
+         (p12_hub_all). Keluar di tengah misi (belum selesai) tetap tanpa
+         narasi hub, seperti sebelumnya. */
+      const pNow = Store.getProgress();
+      if (pNow.s1.done && pNow.s2.done && pNow.s3.done) Narasi.play('p12_hub_all');
+      else if (pNow[id].done) Narasi.play('p11_hub_done');
     };
 
     if (!force && !prog[id].done) {
@@ -398,15 +406,15 @@ const App = (() => {
 
   /* =================== WIRING UI =================== */
   function wireUI() {
-    /* tombol HUD */
+    /* tombol HUD — Revisi 22: urutan kanan-atas = layar penuh, reset misi
+       (ikon saja), putar ulang narasi, pengaturan suara, buku saku
+       (ikon saja), informasi. Panduan Singkat kini menjadi tab di dalam
+       modal Informasi (panels.js), tombol bantuan terpisah dihapus. */
     document.getElementById('btnTentang').addEventListener('click', () => {
       AudioSys.play('pop'); Panels.openTentang();
     });
     document.getElementById('btnSaku').addEventListener('click', () => {
       AudioSys.play('pop'); Panels.openSaku();
-    });
-    document.getElementById('btnHelp').addEventListener('click', () => {
-      AudioSys.play('pop'); openHelp();
     });
     document.getElementById('btnResetMissions').addEventListener('click', () => {
       confirmBox('Reset seluruh misi?', 'Semua progres ketiga stasiun, jurnal, dan refleksi akan dikosongkan. Pengaturan suara tetap dipertahankan. Lanjutkan?', () => {
@@ -594,35 +602,10 @@ const App = (() => {
     window.addEventListener('orientationchange', () => setTimeout(upd, 250));
   }
 
-  function openHelp() {
-    const root = document.getElementById('modalRoot');
-    root.innerHTML = `
-      <div class="modal small">
-        <div class="modal-head">
-          <h3>${iconSVG('help')} Panduan Singkat</h3>
-          <button class="ic-btn" data-close>${iconSVG('x')}</button>
-        </div>
-        <div class="help-grid">
-          <div><b>Pilih stasiun:</b> Klik stasiun tujuan. Astronot akan berpindah otomatis.</div>
-          <div><b>Pilih tujuan:</b> klik salah satu stasiun / kapal induk</div>
-          <div><b>Putar pandangan:</b> seret kanvas dengan mouse kiri / 1 jari</div>
-          <div><b>Pan (geser pandangan):</b> drag tombol kanan, tahan Shift + drag, atau geser 2 jari bersamaan</div>
-          <div><b>Zoom:</b> scroll, cubit dua jari, atau tombol + / −</div>
-          <div><b>Alur misi:</b> Kartu Misi → Daftar Penyelidikan (lakukan eksperimennya dulu, lalu jawab soalnya)</div>
-          <div><b>Daftar Penyelidikan:</b> lakukan eksperimen di lab supaya langkahnya menyala — soalnya terbuka setelah eksperimen selesai</div>
-          <div><b>Hadiah:</b> selesaikan 3 stasiun untuk membuka Kapal Induk Refleksi</div>
-        </div>
-        <div class="modal-actions">
-          <button class="btn primary" id="helpOk">${iconSVG('check', 17)}<span>Mengerti, Peneliti Muda!</span></button>
-        </div>
-      </div>`;
-    root.classList.add('open');
-    root.setAttribute('aria-hidden', 'false');
-    root.querySelector('[data-close]').addEventListener('click', () => { AudioSys.play('click'); Panels.closeModal(); });
-    root.querySelector('#helpOk').addEventListener('click', () => { AudioSys.play('click'); Panels.closeModal(); });
-    /* Revisi 20: narasi panduan singkat otomatis saat dibuka */
-    Narasi.play('p40_rotate');
-  }
+  /* Revisi 22: fungsi openHelp() DIHAPUS — isi Panduan Singkat kini
+     menjadi tab ke-5 "Panduan Singkat" di modal Informasi
+     (lihat TENTANG_TABS pada panels.js); narasinya p40_rotate tetap
+     diputar saat tab itu dibuka. */
 
   /* =================== API =================== */
   return {
