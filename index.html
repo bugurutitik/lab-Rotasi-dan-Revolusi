@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>OTABUMI 3D — Misi Astronot Jagat Raya | IPAS Kelas 6 SD</title>
 <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=21">
-<link rel="stylesheet" href="css/animation.css?v=21">
-<link rel="stylesheet" href="css/responsive.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/animation.css?v=22">
+<link rel="stylesheet" href="css/responsive.css?v=22">
 </head>
 <body>
 
@@ -68,12 +68,17 @@
       <div><b id="hudStnT">Stasiun</b><small id="hudStnS">Kubah</small></div>
     </div>
   </div>
+  <!-- Revisi 22: tombol menu kanan-atas diurutkan dari kiri menuju pojok
+       kanan: LAYAR PENUH - RESET MISI (ikon saja) - PUTAR ULANG NARASI -
+       PENGATURAN SUARA - BUKU SAKU (ikon saja) - INFORMASI.
+       Tombol "Panduan Singkat" digabung ke Informasi sebagai tab. -->
   <div class="hud-right">
     <button class="hud-btn" id="stnExit" title="Kembali ke ruang angkasa"><span class="ic-back"></span><span class="hud-btn-t">Kembali ke Angkasa</span></button>
-    <button class="hud-btn" id="btnSaku" title="Saku Konsep — ringkasan teori"><span class="ic-saku"></span><span class="hud-btn-t">Saku Konsep</span></button>
-    <button class="hud-btn" id="btnResetMissions" title="Reset semua misi"><span class="ic-reset"></span><span class="hud-btn-t">Reset Misi</span></button>
+    <button class="hud-btn icon-only" id="btnFull" title="Layar penuh" aria-label="Layar penuh"><span class="ic-full"></span></button>
+    <button class="hud-btn icon-only" id="btnResetMissions" title="Reset semua misi" aria-label="Reset semua misi"><span class="ic-reset"></span></button>
+    <button class="hud-btn icon-only" id="btnNarasiReplay" title="Putar ulang narasi pemandu" aria-label="Putar ulang narasi pemandu"><span class="ic-narasi"></span></button>
     <div class="audio-wrap">
-      <button class="hud-btn" id="btnAudio" title="Pengaturan suara" aria-haspopup="true" aria-expanded="false"><span class="ic-music"></span></button>
+      <button class="hud-btn icon-only" id="btnAudio" title="Pengaturan suara" aria-label="Pengaturan suara" aria-haspopup="true" aria-expanded="false"><span class="ic-music"></span></button>
       <!-- Revisi 21: tiga tombol matikan (narasi/musik/efek suara) digabung
            menjadi SATU tombol MUTE di bagian paling bawah popover. -->
       <div class="audio-pop" id="audioPop" role="menu" hidden>
@@ -107,11 +112,10 @@
         <button class="audio-item audio-mute" id="btnMuteAll" type="button"><span class="ic-narasi"></span><span class="audio-t">Matikan Semua Suara</span><span class="audio-state" id="muteState">NYALA</span></button>
       </div>
     </div>
-    <button class="hud-btn" id="btnNarasiReplay" title="Putar ulang narasi pemandu" aria-label="Putar ulang narasi pemandu"><span class="ic-narasi"></span></button>
-    <button class="hud-btn" id="btnFull" title="Layar penuh"><span class="ic-full"></span></button>
-    <!-- Revisi 16: tombol (i) Tentang Media -->
-    <button class="hud-btn" id="btnTentang" title="Tentang Media Ini" aria-label="Tentang Media Ini"><span class="ic-info"></span></button>
-    <button class="hud-btn" id="btnHelp" title="Panduan singkat"><span class="ic-help"></span></button>
+    <button class="hud-btn icon-only" id="btnSaku" title="Buku Saku — ringkasan teori" aria-label="Buku Saku"><span class="ic-saku"></span></button>
+    <!-- Revisi 22: tombol (i) Informasi — kini memuat 5 tab, termasuk
+         tab "Panduan Singkat" (tombol bantuan terpisah dihapus). -->
+    <button class="hud-btn icon-only" id="btnTentang" title="Informasi" aria-label="Informasi"><span class="ic-info"></span></button>
   </div>
 </header>
 
@@ -143,6 +147,16 @@
         <div class="tele-label">TELESKOP</div>
         <div class="tele-cross"></div>
         <div class="tele-phase" id="s3TelePhase">Bulan</div>
+      </div>
+
+      <!-- Revisi 22: Kalender Fase Bulan dipindah ke KOTAK PENGAMATAN,
+           kiri-atas panggung — tepat di seberang jendela teleskop
+           (kanan-atas). Hanya tampil pada Misi 3 Stasiun 3. -->
+      <div class="card kal-card" id="s3KalCard" hidden>
+        <div class="card-title"><span class="ic-calendar"></span> Kalender Fase Bulan</div>
+        <div class="kal-row"><span class="mini-chip" id="s3KalDay">Hari ke-…</span></div>
+        <div class="fase-strip" id="s3PhaseStrip"></div>
+        <p class="card-note">Amati empat fase utama melalui teleskop. Delapan fase pada kalender merupakan pengayaan dan tidak wajib diselesaikan.</p>
       </div>
 
       <!-- Overlay jam 3 zona + split view langit (Stasiun 1) -->
@@ -251,13 +265,6 @@
           <div class="goal-chip" id="s3Goal"><span class="ic-target"></span><span>MISI: Pahami gerakan Bulan, lalu temukan pengaruh dan fenomenanya.</span></div>
           <div class="inv-prog"><div class="inv-bar"><div class="inv-bar-fill" id="s3InvFill"></div></div><div class="inv-count" id="s3InvCount">0/3</div></div>
           <div class="inv-list" id="inv_s3"></div>
-        </div>
-
-        <div class="card" id="s3KalCard" hidden>
-          <div class="card-title"><span class="ic-calendar"></span> Kalender Fase Bulan</div>
-          <div class="kal-row"><span class="mini-chip" id="s3KalDay">Hari ke-…</span></div>
-          <div class="fase-strip" id="s3PhaseStrip"></div>
-          <p class="card-note">Amati empat fase utama melalui teleskop. Delapan fase pada kalender merupakan pengayaan dan tidak wajib diselesaikan.</p>
         </div>
       </div>
     </aside>

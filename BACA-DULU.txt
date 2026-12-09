@@ -46,3 +46,28 @@ REVISI 20 (OTABUMI 3D)
 - Layout fix: panel misi selalu di sisi kanan di semua perangkat (HP lanskap/tablet/PC/laptop).
 - Lafal khatulistiwa diperbaiki; tulisan status posisi Bulan di Stasiun 3 dihapus.
 - Lihat CHANGELOG.txt untuk rincian lengkap.
+
+
+REVISI 22
+- Kotak penjelasan kuning di bawah pilihan jawaban dihapus (penjelasan ada di popup Kesimpulan Misi).
+- Kalender Fase Bulan pindah ke kotak pengamatan kiri-atas, seberang teleskop.
+- Urutan tombol kanan-atas: layar penuh, reset misi (ikon), putar ulang narasi, suara, buku saku (ikon), informasi; Panduan Singkat jadi tab di Informasi.
+- Lafal "plus" pada narasi diperbaiki (sebelumnya "plas") + ajakan tombol layar penuh ditambahkan di halaman angkasa.
+- Kegiatan berikutnya baru aktif setelah narasi kegiatan selesai (tombol terkunci + catatan "Dengarkan narasinya dulu").
+
+
+REVISI 23
+- Lafal "plus" pada narasi kini diganti "ples" (ejaan TTS "ples"); MP3 p10_hub dan p40_rotate dibuat ulang.
+- Tulisan "Dengarkan narasinya dulu" dan "Selesaikan kegiatan sebelumnya dulu" DIHAPUS; kegiatan terkunci tetap tampak redup dengan tombol nonaktif, tanpa tulisan (kuncinya tetap berlaku).
+- Tata letak kegiatan baru di seluruh 28 kegiatan (semua stasiun dan misi): AJAKAN MENEKAN TOMBOL di paling atas, lalu TOMBOL/PENGGESES, lalu INSTRUKSI PENGAMATAN di bawahnya.
+- Narasi kegiatan dua bagian: bagian 1 (ajakan tombol, berkas sN_mK_aL_act) diputar saat kegiatan terbuka; bagian 2 (pengamatan, berkas sN_mK_aL) diputar SETELAH pemain menekan tombol utama kegiatan itu.
+- Kredit audio narasi kini berbunyi: "seluruh narasi pemandu dihasilkan melalui Microsoft Edge Text-to-Speech (edge-tts) memakai suara neural pria bahasa Indonesia id-ID-ArdiNeural."
+- Tab Tentang Media menambah kotak "Unduh Lab Maya (ZIP)": pemain dapat mengunduh seluruh lab maya dan memainkannya luring tanpa internet.
+- Lihat CHANGELOG.txt untuk rincian lengkap.
+
+
+REVISI 24
+- Setelah narasi pengamatan suatu kegiatan selesai, diberi JEDA PENGAMATAN yang relevan (4,5-8 detik per kegiatan) sebelum narasi kegiatan berikutnya muncul; selama jeda, kegiatan berikutnya tetap terkunci.
+- Narasi ajakan kegiatan 2..N kini dibuka "Kalau kamu sudah selesai mengamati, selanjutnya tekan tombol ..." (18 berkas dibuat ulang + narasi gabungan s3_m3_a2).
+- Narasi baru di halaman angkasa setelah sebuah stasiun selesai: mengajak memilih stasiun lain (p11_hub_done), atau menuju Kapal Induk Refleksi bila semua stasiun tuntas (p12_hub_all).
+- Lihat CHANGELOG.txt untuk rincian lengkap.
