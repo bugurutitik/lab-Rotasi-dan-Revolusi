@@ -193,3 +193,26 @@ Teks lengkap tiap narasi tersimpan di folder `teks_narasi/` dengan nama berkas y
 | `narasi/sX_mN_soal.mp3` | Ajakan menjawab soal (saat eksperimen selesai) |
 | `narasi/sX_mN_kesimpulan.mp3` | Kesimpulan Misi N (popup MISI SELESAI) |
 | `narasi/p30_kapal`, `p31_victory`, `p32_benar` | Kapal Induk, kemenangan stasiun, jawaban benar |
+
+## Revisi 21 — OTABUMI 3D: narasi setiap kegiatan, tombol ringkas, satu tombol mute, panggung fix 1280x720
+
+1. **Narasi setiap kegiatan (28 berkas baru `sX_mN_aL`)** — saat tombol Mulai Eksperimen ditekan, kegiatan muncul langsung dan narasi kegiatan pertama otomatis berbunyi; setiap kegiatan berikutnya berbunyi begitu kegiatan sebelumnya selesai. Contoh: `s1_m2_a1` — "Ikuti penanda Jakarta saat terkena cahaya Matahari, yaitu saat siang, dan saat membelakangi cahaya, yaitu saat malam."
+2. **Narasi dibersihkan** — sapaan "Peneliti Muda" di akhir kalimat dan "..., ya!" dihapus dari 9 narasi (p00_boot, p02_resume, p10_hub, p30_kapal, p31_victory, p32_benar, p50_tentang, p51_saku, s3_m3_kesimpulan); MP3 terkait dibuat ulang.
+3. **Dua teks layar dihapus** (perilakunya tetap): "Saat rotasi berjalan, revolusi Bulan dijeda agar porosnya mudah diamati." (Stasiun 3) dan "1,00x adalah kecepatan simulasi awal." (bantuan penggeser revolusi Bulan).
+4. **Tab Saku Konsep dilebarkan** 640px menjadi 900px.
+5. **Satu tombol mute** — tiga tombol matikan (narasi/musik/efek suara) digabung menjadi "Matikan Semua Suara / Nyalakan Semua Suara" di bagian paling bawah popover pengaturan suara; volume tiap kanal tetap bisa diatur.
+6. **Audit seluruh tombol kegiatan** — label dipersingkat di 3 stasiun (contoh: "Tampilkan Maret" menjadi "Maret", "Tampilkan Kartu Pengamatan" menjadi "Tampilkan Kartu", "Amati Gerak Semu Matahari" menjadi "Gerak Semu", "Balik Arah Rotasi (utk eksperimen)" menjadi "Balik Arah").
+7. **Panggung fix (fit stage) 1280x720** — konsep dari aplikasi referensi Laboratorium Maya IPAS: seluruh antarmuka dirancang pada panggung tetap lalu diskalakan seragam, sehingga tata letak dan ukuran teks otomatis menyesuaikan HP, tablet, PC, dan laptop tanpa teks bertumpuk; halaman depan di HP tidak lagi ter-zoom berlebihan (perbaikan masukan 11 dan 12).
+
+### Struktur berkas narasi (Revisi 21 — 68 berkas)
+| Berkas | Isi |
+|---|---|
+| `narasi/p00_boot.mp3` … `p02_resume.mp3` | Layar pembuka, tujuan pembelajaran, pilihan lanjutkan misi |
+| `narasi/p10_hub.mp3` | Ruang angkasa (petunjuk navigasi) |
+| `narasi/p40_rotate`, `p50_tentang`, `p51_saku` | Panduan Singkat, Tentang Media, Saku Konsep |
+| `narasi/s1_stasiun`, `s2_stasiun`, `s3_stasiun` | Popup peta misi tiap stasiun |
+| `narasi/sX_mN.mp3` | Pengantar Misi N (otomatis saat kartu misi dibuka) |
+| `narasi/sX_mN_aL.mp3` | **Narasi setiap kegiatan** (kegiatan pertama saat Mulai Eksperimen ditekan; kegiatan berikutnya saat terbuka) |
+| `narasi/sX_mN_soal.mp3` | Ajakan menjawab soal (saat eksperimen selesai) |
+| `narasi/sX_mN_kesimpulan.mp3` | Kesimpulan Misi N (popup MISI SELESAI) |
+| `narasi/p30_kapal`, `p31_victory`, `p32_benar` | Kapal Induk, kemenangan stasiun, jawaban benar |

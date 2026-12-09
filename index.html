@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>OTABUMI 3D — Misi Astronot Jagat Raya | IPAS Kelas 6 SD</title>
 <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=20">
-<link rel="stylesheet" href="css/animation.css?v=20">
-<link rel="stylesheet" href="css/responsive.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/animation.css?v=21">
+<link rel="stylesheet" href="css/responsive.css?v=21">
 </head>
 <body>
 
-<!-- ================= OVERLAY "MIRINGKAN HP" (layar berdiri) ================= -->
+<!-- ================= OVERLAY "MIRINGKAN HP" (layar berdiri) =================
+     Revisi 21: tetap di LUAR panggung (menutup seluruh layar fisik). -->
 <div id="rotateOverlay" aria-live="polite" aria-label="Putar perangkat ke posisi mendatar">
   <div class="rot-card">
     <div class="rot-icon">
@@ -22,6 +23,13 @@
     <div class="rot-sub">📱 → 🖥️</div>
   </div>
 </div>
+
+<!-- ================= PANGGUNG FIX 1280×720 (Revisi 21) =================
+     Konsep "fit stage" (seperti Laboratorium Maya IPAS): seluruh antarmuka
+     dirancang tetap pada panggung 1280×720 lalu diskalakan seragam oleh
+     app.js (transform scale) agar pas di HP, tablet, PC, dan laptop —
+     ukuran teks menyesuaikan perangkat TANPA pernah bertumpuk. -->
+<div id="stage">
 
 <!-- ================= LAYAR MUAT AWAL ================= -->
 <div id="bootLoader" role="status" aria-live="polite" aria-label="Memuat aset aplikasi">
@@ -66,6 +74,8 @@
     <button class="hud-btn" id="btnResetMissions" title="Reset semua misi"><span class="ic-reset"></span><span class="hud-btn-t">Reset Misi</span></button>
     <div class="audio-wrap">
       <button class="hud-btn" id="btnAudio" title="Pengaturan suara" aria-haspopup="true" aria-expanded="false"><span class="ic-music"></span></button>
+      <!-- Revisi 21: tiga tombol matikan (narasi/musik/efek suara) digabung
+           menjadi SATU tombol MUTE di bagian paling bawah popover. -->
       <div class="audio-pop" id="audioPop" role="menu" hidden>
         <div class="audio-item audio-item-static">
           <span class="ic-narasi"></span><span class="audio-t">Narasi Pemandu</span>
@@ -75,7 +85,6 @@
           <input type="range" id="volNarasi" min="0" max="1" step="0.05" value="0.9" aria-label="Volume narasi pemandu">
           <span class="vol-val" id="volNarasiVal">90%</span>
         </div>
-        <button class="audio-item" id="btnNarasi" type="button"><span class="ic-narasi"></span><span class="audio-t">Putar / Matikan Narasi</span><span class="audio-state" id="narasiOn">NYALA</span></button>
         <div class="audio-sep"></div>
         <div class="audio-item audio-item-static">
           <span class="ic-music"></span><span class="audio-t">Musik Latar</span>
@@ -85,7 +94,6 @@
           <input type="range" id="volMusic" min="0" max="1" step="0.05" value="0.4" aria-label="Volume musik latar">
           <span class="vol-val" id="volMusicVal">40%</span>
         </div>
-        <button class="audio-item" id="btnMusic" type="button"><span class="ic-music"></span><span class="audio-t">Musik Latar</span><span class="audio-state" id="musicStateBtn">NYALA</span></button>
         <div class="audio-sep"></div>
         <div class="audio-item audio-item-static">
           <span class="ic-sfx"></span><span class="audio-t">Efek Suara</span>
@@ -95,7 +103,8 @@
           <input type="range" id="volSfx" min="0" max="1" step="0.05" value="0.85" aria-label="Volume efek suara">
           <span class="vol-val" id="volSfxVal">85%</span>
         </div>
-        <button class="audio-item" id="btnSfx" type="button"><span class="ic-sfx"></span><span class="audio-t">Efek Suara</span><span class="audio-state" id="sfxStateBtn">NYALA</span></button>
+        <div class="audio-sep"></div>
+        <button class="audio-item audio-mute" id="btnMuteAll" type="button"><span class="ic-narasi"></span><span class="audio-t">Matikan Semua Suara</span><span class="audio-state" id="muteState">NYALA</span></button>
       </div>
     </div>
     <button class="hud-btn" id="btnNarasiReplay" title="Putar ulang narasi pemandu" aria-label="Putar ulang narasi pemandu"><span class="ic-narasi"></span></button>
@@ -258,6 +267,8 @@
 <!-- ================= MODAL & TOAST ================= -->
 <div id="modalRoot" aria-hidden="true"></div>
 <div id="toastWrap" aria-live="polite"></div>
+
+</div><!-- /#stage (Revisi 21: panggung fix 1280×720) -->
 
 <!-- ================= SKRIP LOKAL (100% offline) ================= -->
 <script src="js/three.min.js"></script>

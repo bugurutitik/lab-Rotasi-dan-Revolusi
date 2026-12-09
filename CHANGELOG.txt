@@ -218,3 +218,19 @@ REVISI 20 (OTABUMI 3D — lima belas masukan pengguna)
 13. POPUP HANYA DITUTUP LEWAT TOMBOL X / tombol aksinya — klik di luar popup (backdrop), tombol Escape, dan klik luar popover suara tidak lagi menutupnya.
 14. LAYOUT FIX / TETAP SAMA DI SEMUA PERANGKAT: panel misi SELALU di sisi kanan panggung 3D (tidak pernah turun ke bawah) di HP lanskap, tablet, PC, maupun laptop; kartu judul layar pembuka selalu di kanan; kepadatan ringkas otomatis untuk layar pendek; ukuran menyusut mulus lewat clamp() tanpa mengubah struktur.
 15. Tidak ada perubahan lain di luar butir-butir di atas.
+
+
+REVISI 21 (OTABUMI 3D — dua belas masukan pengguna)
+1. NARASI "PENELITI MUDA" DIHAPUS dari akhir kalimat pada p00_boot, p02_resume, p10_hub, p30_kapal, p31_victory, p32_benar, p51_saku, dan s3_m3_kesimpulan; seluruh MP3 terkait dibuat ulang.
+2. NARASI SETIAP KEGIATAN: saat eksperimen diklik (Mulai Eksperimen), kegiatan muncul langsung dan narasi kegiatan PERTAMA otomatis berbunyi; setiap kegiatan berikutnya berbunyi begitu kegiatan sebelumnya selesai. Ditambah 28 berkas narasi baru (s1_m1_a1 … s3_m3_a3), contohnya kegiatan penanda Jakarta: "Ikuti penanda Jakarta saat terkena cahaya Matahari, yaitu saat siang, dan saat membelakangi cahaya, yaitu saat malam."
+3. TEKS "Saat rotasi berjalan, revolusi Bulan dijeda agar porosnya mudah diamati." DIHAPUS dari layar — perilakunya (revolusi tetap dijeda saat mode amati rotasi) TIDAK berubah.
+4. TEKS "1,00x adalah kecepatan simulasi awal." DIHAPUS dari bantuan penggeser kecepatan revolusi Bulan — penggesernya tetap berfungsi sama.
+5. TAB SAKU KONSEP DILEBARKAN: modal Saku Konsep dari lebar standar ±640px menjadi 900px agar ringkasan teori lebih leluasa dibaca.
+6. TIGA TOMBOL MATIKAN DIGABUNG: tombol "Matikan Narasi", "Matikan Musik", dan "Matikan Sound Efek" diganti SATU tombol "Matikan Semua Suara / Nyalakan Semua Suara" di bagian PALING BAWAH popover pengaturan suara.
+7. NARASI "YA" DI AKHIR KALIMAT DIHAPUS dari p00_boot, p02_resume, p50_tentang, dan p51_saku; MP3 terkait dibuat ulang.
+8. MISI MUSIM JEPANG: kata "tampilkan" dihapus dari label tombol — "Tampilkan Maret/Juni/September/Desember" menjadi "Maret/Juni/September/Desember".
+9. MISI LAMA SIANG-MALAM: tombol "Tampilkan Kartu Pengamatan" menjadi "Tampilkan Kartu" (dan "Sembunyikan Kartu").
+10. AUDIT SEMUA TOMBOL KEGIATAN: seluruh label dipersingkat di 3 stasiun, contoh: "Putar / Hentikan Bumi" → "Putar Bumi", "Tampilkan Garis Sumbu" → "Garis Sumbu", "Ikuti Jakarta: Amati Siang dan Malam" → "Ikuti Jakarta", "Jalankan Revolusi & Amati Musim Indonesia" → "Musim Indonesia", "Samakan Kecepatan Rotasi dan Revolusi" → "Samakan Kecepatan", "Buka Jendela Teleskop" → "Teleskop", "Buka Kalender Fase Bulan" → "Kalender Fase", "Balik Arah Rotasi" → "Balik Arah", "Amati Gerak Semu Matahari" → "Gerak Semu".
+11. LAYOUT ADAPTIF SEMUA PERANGKAT (belajar dari aplikasi referensi Laboratorium Maya IPAS): seluruh antarmuka kini berada pada PANGGUNG 1280x720 yang diskalakan seragam (fit stage) — ukuran dan posisi teks, tombol, serta panel otomatis menyesuaikan HP, tablet, PC, dan laptop tanpa teks bertumpuk; kanvas 3D ikut diskalakan agar tetap tajam; kecepatan putar/pan/cubit terasa sama di semua perangkat; jendela teleskop memakai konversi piksel panggung agar presisi.
+12. HALAMAN DEPAN DI HP DIPERBAIKI: kanvas pembuka mengikuti panggung 1280x720 (bukan ukuran jendela) sehingga Bumi tidak lagi ter-zoom berlebihan dan tidak menumpuk di tulisan kartu di layar sempit.
+13. Tidak ada perubahan lain di luar butir-butir di atas.
