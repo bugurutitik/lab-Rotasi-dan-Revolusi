@@ -85,9 +85,9 @@ const Stasiun3 = (() => {
       ringkasan: 'Jalankan Bulan dan amati gerakannya mengelilingi Bumi. Aktifkan tampilan tata surya untuk melihat bahwa Bulan ikut bergerak bersama Bumi mengelilingi Matahari.',
       tujuan: 'Menjelaskan bahwa Bulan adalah satelit alami Bumi yang berotasi, berevolusi mengelilingi Bumi, dan ikut mengelilingi Matahari bersama Bumi.',
       langkah: [
-        { f: 'rotasi', t: 'Amati Bulan berputar pada porosnya. Perhatikan bendera penanda di permukaan Bulan yang ikut berputar. Saat rotasi berjalan, revolusi Bulan dijeda agar porosnya mudah diamati.', action: 'moon-rotation', actionLabel: 'Jalankan Rotasi Bulan', control: 'moonrot' },
-        { f: 'orbit1', t: 'Jalankan Bulan dan amati gerak revolusinya mengelilingi Bumi. Atur kecepatan revolusinya dengan penggeser di bawah.', action: 'moon-run', actionLabel: 'Jalankan Revolusi Bulan', control: 'moonrev' },
-        { f: 'matahari', t: 'Aktifkan tampilan orbit Matahari dan amati Bumi serta Bulan bergerak bersama.', action: 'solar-mode', actionLabel: 'Tampilkan Orbit Matahari' }
+        { f: 'rotasi', t: 'Amati Bulan berputar pada porosnya. Perhatikan bendera penanda di permukaan Bulan yang ikut berputar.', action: 'moon-rotation', actionLabel: 'Rotasi Bulan', control: 'moonrot' },
+        { f: 'orbit1', t: 'Jalankan Bulan dan amati gerak revolusinya mengelilingi Bumi. Atur kecepatan revolusinya dengan penggeser di bawah.', action: 'moon-run', actionLabel: 'Revolusi Bulan', control: 'moonrev' },
+        { f: 'matahari', t: 'Aktifkan tampilan orbit Matahari dan amati Bumi serta Bulan bergerak bersama.', action: 'solar-mode', actionLabel: 'Orbit Matahari' }
       ],
       soal: [{ opts: [
         'Bulan adalah satelit alami Bumi yang berotasi, berevolusi mengelilingi Bumi, dan ikut mengelilingi Matahari bersama Bumi.',
@@ -100,8 +100,8 @@ const Stasiun3 = (() => {
       ringkasan: 'Tampilkan bendera penanda pada permukaan Bulan. Amati arah bendera ketika Bulan mengelilingi Bumi, lalu samakan kecepatan rotasi dengan revolusinya.',
       tujuan: 'Menjelaskan hubungan antara periode rotasi dan revolusi Bulan yang menyebabkan sisi yang sama selalu menghadap Bumi.',
       langkah: [
-        { f: 'bendera', t: 'Tampilkan bendera penanda di permukaan Bulan, lalu amati arahnya saat Bulan mengelilingi Bumi. Rotasi Bulan masih lebih lambat daripada revolusinya, sehingga bendera tidak selalu menghadap Bumi.', action: 'flag-toggle', actionLabel: 'Tampilkan Bendera Penanda' },
-        { f: 'bukti', t: 'Atur kecepatan rotasi Bulan hingga sama dengan kecepatan revolusinya (1,00x) menggunakan penggeser di bawah, lalu amati apakah sisi Bulan yang sama terus menghadap Bumi.', action: 'tidal-lock', actionLabel: 'Samakan Kecepatan Rotasi dan Revolusi', control: 'moonrot' }
+        { f: 'bendera', t: 'Tampilkan bendera penanda di permukaan Bulan, lalu amati arahnya saat Bulan mengelilingi Bumi. Rotasi Bulan masih lebih lambat daripada revolusinya, sehingga bendera tidak selalu menghadap Bumi.', action: 'flag-toggle', actionLabel: 'Bendera Penanda' },
+        { f: 'bukti', t: 'Atur kecepatan rotasi Bulan hingga sama dengan kecepatan revolusinya (1,00x) menggunakan penggeser di bawah, lalu amati apakah sisi Bulan yang sama terus menghadap Bumi.', action: 'tidal-lock', actionLabel: 'Samakan Kecepatan', control: 'moonrot' }
       ],
       soal: [{ opts: [
         'Waktu rotasi Bulan hampir sama dengan waktu revolusinya mengelilingi Bumi, sehingga sisi yang sama menghadap Bumi.',
@@ -114,9 +114,9 @@ const Stasiun3 = (() => {
       ringkasan: 'Geser posisi Bulan pada orbit dan amati melalui teleskop. Perhatikan bagian Bulan yang terkena cahaya Matahari dan terlihat dari Bumi.',
       tujuan: 'Menjelaskan perubahan fase Bulan berdasarkan posisi Bulan terhadap Bumi dan Matahari serta mengenali empat fase utamanya.',
       langkah: [
-        { f: 'teleskop', t: 'Buka jendela teleskop untuk mengamati bagian Bulan yang terang dari Bumi.', action: 'telescope', actionLabel: 'Buka Jendela Teleskop' },
+        { f: 'teleskop', t: 'Buka jendela teleskop untuk mengamati bagian Bulan yang terang dari Bumi.', action: 'telescope', actionLabel: 'Teleskop' },
         { f: 'posisi', t: 'Geser posisi Bulan ke sedikitnya empat posisi berbeda pada orbitnya (gunakan penggeser di bawah) sambil memperhatikan teleskop.', control: 'moonorbit' },
-        { f: 'fase4', t: 'Buka kalender untuk mengenali Bulan Baru, Bulan Setengah (Kuartal I), Bulan Purnama, dan Bulan Setengah (Kuartal III).', action: 'phase-calendar', actionLabel: 'Buka Kalender Fase Bulan' }
+        { f: 'fase4', t: 'Buka kalender untuk mengenali Bulan Baru, Bulan Setengah (Kuartal I), Bulan Purnama, dan Bulan Setengah (Kuartal III).', action: 'phase-calendar', actionLabel: 'Kalender Fase' }
       ],
       soal: [{ opts: [
         'Posisi Bulan terhadap Bumi dan Matahari berubah sehingga bagian terang yang terlihat dari Bumi berbeda.',
@@ -350,15 +350,20 @@ const Stasiun3 = (() => {
     teleCam.up.set(0, 1, 0);
     teleCam.lookAt(mp);
 
+    /* Revisi 21 (panggung fix): getBoundingClientRect mengembalikan piksel
+       layar FISIK, sedangkan setViewport/setScissor memakai piksel tata letak
+       kanvas (piksel panggung). Semua nilai dibagi skala panggung agar
+       jendela teleskop tetap presisi di HP, tablet, PC, dan laptop. */
+    const sc = (typeof uiScale === 'function') ? (uiScale() || 1) : 1;
     const cr = S.canvas.getBoundingClientRect();
     const r = frame.getBoundingClientRect();
-    const dCss = r.width;
-    const cx = r.left + r.width / 2 - cr.left;
-    const cy = r.top + r.height / 2 - cr.top;
-    const y = cr.height - cy - dCss / 2;
+    const dCss = r.width / sc;
+    const cx = (r.left + r.width / 2 - cr.left) / sc;
+    const cy = (r.top + r.height / 2 - cr.top) / sc;
+    const y = cr.height / sc - cy - dCss / 2;
     const x = cx - dCss / 2;
 
-    const w = Math.max(2, Math.round(cr.width)), h = Math.max(2, Math.round(cr.height));
+    const w = Math.max(2, Math.round(cr.width / sc)), h = Math.max(2, Math.round(cr.height / sc));
     renderer.setScissorTest(true);
     renderer.setScissor(Math.round(x), Math.round(y), Math.round(dCss), Math.round(dCss));
     renderer.setViewport(Math.round(x), Math.round(y), Math.round(dCss), Math.round(dCss));
@@ -552,7 +557,7 @@ const Stasiun3 = (() => {
     const activityBtn = document.querySelector('#inv_s3 .step-action[data-action="moon-run"]');
     if (activityBtn) {
       activityBtn.classList.toggle('green', !paused);
-      activityBtn.querySelector('span').textContent = paused ? 'Jalankan Revolusi Bulan' : 'Revolusi Bulan Berjalan — Hentikan';
+      activityBtn.querySelector('span').textContent = paused ? 'Revolusi Bulan' : 'Hentikan Revolusi';
     }
   }
 
@@ -568,7 +573,7 @@ const Stasiun3 = (() => {
   }
   function syncFlagBtn() {
     const b = document.querySelector('#inv_s3 .step-action[data-action="flag-toggle"]');
-    if (b) b.querySelector('span').textContent = flagGrp && flagGrp.visible ? 'Sembunyikan Bendera Penanda' : 'Tampilkan Bendera Penanda';
+    if (b) b.querySelector('span').textContent = flagGrp && flagGrp.visible ? 'Sembunyikan Bendera' : 'Tampilkan Bendera';
   }
 
   /* mode amati rotasi Bulan: kamera terbang ke Bulan, bendera tampil, revolusi dijeda */
@@ -584,10 +589,10 @@ const Stasiun3 = (() => {
         moonMesh.getWorldPosition(moonWorld);
         S.controls.flyTo({ dist: 92, theta: Math.PI * 0.32, phi: 1.18, target: moonWorld.clone() });
       }
-      if (b) { b.classList.add('green'); b.querySelector('span').textContent = 'Hentikan Rotasi Bulan'; }
+      if (b) { b.classList.add('green'); b.querySelector('span').textContent = 'Hentikan Rotasi'; }
       Journal.log('s3', 'Mengamati rotasi Bulan', 'Bendera penanda ikut berputar pada poros Bulan');
     } else {
-      if (b) { b.classList.remove('green'); b.querySelector('span').textContent = 'Jalankan Rotasi Bulan'; }
+      if (b) { b.classList.remove('green'); b.querySelector('span').textContent = 'Rotasi Bulan'; }
       if (S && S.controls) {
         S.controls.flyTo({ dist: 640, theta: Math.PI * 0.32, phi: 1.12, target: new THREE.Vector3(0, 0, 0) });
       }
@@ -600,7 +605,7 @@ const Stasiun3 = (() => {
     solarMode = on;
     const b = document.querySelector('#inv_s3 .step-action[data-action="solar-mode"]');
     if (b) b.innerHTML = iconSVG(on ? 'target' : 'orbit', 14) +
-      '<span>' + (on ? 'Kembali ke Kubah Bulan' : 'Ikut Mengelilingi Matahari') + '</span>';
+      '<span>' + (on ? 'Kembali ke Kubah' : 'Orbit Matahari') + '</span>';
     /* Revisi 14 (Q3): chip info HUD dihapus — penjelasan kini pada teks
        langkah misi dan toast. */
     if (on && typeof App !== 'undefined' && App.toast) {
@@ -662,7 +667,7 @@ const Stasiun3 = (() => {
       if (action === 'solar-mode') {
         setSolar(!solarMode);
         const b = document.querySelector('#inv_s3 .step-action[data-action="solar-mode"]');
-        if (b) b.querySelector('span').textContent = solarMode ? 'Sembunyikan Orbit Matahari' : 'Tampilkan Orbit Matahari';
+        if (b) b.querySelector('span').textContent = solarMode ? 'Sembunyikan Orbit' : 'Tampilkan Orbit';
       }
       if (action === 'tidal-lock') { setRot(kRev); }
       if (action === 'telescope') {
@@ -671,7 +676,7 @@ const Stasiun3 = (() => {
         v.classList.toggle('tele-on', on);
         telescopeSeen = telescopeSeen || on;
         const b = document.querySelector('#inv_s3 .step-action[data-action="telescope"]');
-        if (b) b.querySelector('span').textContent = on ? 'Tutup Jendela Teleskop' : 'Buka Jendela Teleskop';
+        if (b) b.querySelector('span').textContent = on ? 'Tutup Teleskop' : 'Buka Teleskop';
       }
       if (action === 'flag-toggle') {
         if (flagGrp) flagGrp.visible = !flagGrp.visible;
@@ -684,7 +689,7 @@ const Stasiun3 = (() => {
         const on = !!c && c.hidden;
         if (c) { c.hidden = !on; if (on && b) b.insertAdjacentElement('afterend', c); }
         calendarSeen = calendarSeen || on;
-        if (b) b.querySelector('span').textContent = on ? 'Sembunyikan Kalender Fase Bulan' : 'Buka Kalender Fase Bulan';
+        if (b) b.querySelector('span').textContent = on ? 'Sembunyikan Kalender' : 'Buka Kalender';
       }
       if (Inv) Inv.update(flags());
     }

@@ -1,107 +1,44 @@
 /* ============================================================
-   OTABUMI 3D — responsive.css — REVISI 20: LAYOUT FIX
-   Struktur tampilan dibuat TETAP SAMA di semua perangkat — HP
-   (lanskap), tablet, PC, maupun laptop: HUD di atas, panggung 3D
-   di kiri, dan panel misi SELALU di sisi kanan (tidak pernah turun
-   ke bawah panggung). Ukuran elemen menyusut mulus lewat clamp()
-   agar tetap muat di layar sempit TANPA mengubah posisi/tata letak.
+   OTABUMI 3D — responsive.css — REVISI 21: PANGGUNG FIX (fit stage)
+   ------------------------------------------------------------
+   Konsep diadopsi dari aplikasi referensi "Laboratorium Maya IPAS
+   — Rotasi dan Revolusi Bumi" (file yang diunggah pengguna):
+   seluruh antarmuka dirancang pada PANGGUNG TETAP 1280×720 piksel
+   (#stage di style.css), lalu diskalakan SERAGAM oleh app.js
+   (fitStage: transform scale = ukuran jendela / panggung).
+
+   Hasilnya di HP, tablet, PC (PID/IFP), dan laptop:
+   - Tata letak SELALU identik seperti laptop (HUD atas, panggung 3D
+     kiri, panel misi kanan, kartu pembuka kanan).
+   - UKURAN TEKS otomatis menyesuaikan perangkat: membesar di layar
+     besar, menyusut proporsional di layar kecil — TIDAK ADA teks
+     yang bertumpuk karena media query lebar layar sudah dihapus;
+     satu-satunya penyesuaian ukuran adalah skala panggung.
+
+   Karena itu berkas ini TIDAK lagi memuat aturan lebar-layar
+   (max-width / max-height) seperti Revisi 20 — semua aturan itu
+   digantikan mekanisme fitStage. Yang tersisa:
+   1. Overlay "MIRINGKAN GADGETMU" untuk layar berdiri (diatur app.js).
+   2. Target sentuh lebih besar untuk perangkat sentuh (pointer kasar)
+      — hanya ukuran, tidak mengubah posisi/tata letak.
    ============================================================ */
 
-/* ---- Panel misi SELALU di sisi kanan (semua lebar layar) ---- */
+/* ---- Panel misi: lebar tetap dalam piksel panggung (400px dari 1280px),
+   sama seperti tampilan laptop — diskalakan fitStage di semua perangkat ---- */
 .stn-panel {
-  width: clamp(255px, 31vw, 430px);
+  width: 400px;
   flex: none;
   border-left: 1px solid var(--line);
 }
-/* (Kartu layar pembuka juga selalu di kanan — aturannya di style.css
-   bagian "Revisi 20 (layout fix)".) */
-
-/* ---- HUD: label teks tombol disembunyikan di layar sempit agar tombol
-   tidak meluber — ikon & posisi tombol tetap sama seperti laptop ---- */
-@media (max-width: 1080px) {
-  .hud-btn-t { display: none; }
-  #btnSaku .hud-btn-t { display: inline; }
-}
-@media (max-width: 760px) {
-  #hud { padding: 0 8px; height: 50px; }
-  body.in-station #stnView { top: 50px; }
-  .hud-btn { height: 34px; padding: 0 8px; }
-  #btnSaku .hud-btn-t { display: none; }
-  .hud-logo { padding-right: 0; }
-  .hud-left { gap: 7px; }
-  .hud-right { gap: 5px; }
-  .hud-logo-t small { display: none; }
-  .hud-stn { padding: 3px 10px 3px 5px; }
-  .hud-stn b { font-size: 12px; }
-  .hud-stn small { display: none; }
-  .hud-stn .stn-ic { width: 26px; height: 26px; }
-  #hintBar { display: none !important; }
-}
-
-/* ---- Kepadatan ringkas untuk layar pendek — berlaku SAMA untuk HP
-   lanskap, tablet, dan laptop pendek (posisi elemen tidak berubah) ---- */
-@media (max-height: 760px) {
-  .stn-panel { padding-top: 7px; padding-bottom: 8px; }
-  .panel-page > .card { padding: 8px 10px; gap: 6px; }
-  .card-title { font-size: 12.5px; }
-  .inv-head { min-height: 36px; padding-top: 7px; padding-bottom: 7px; }
-  .inv-steps li { padding-top: 4px; padding-bottom: 4px; }
-}
-
-/* ---- Kartu pantau musim (Stasiun 2): tetap KOLOM di kiri-bawah seperti
-   laptop; hanya diringankan di layar sempit agar seluruhnya muat ---- */
-@media (max-width: 920px) {
-  .lok-overlay { bottom: 30px; left: 10px; max-width: 212px; gap: 5px; }
-  .lok-card { padding: 6px 8px; gap: 4px; }
-  .lok-head { font-size: 11px; gap: 4px; }
-  .lok-head small { display: none; }
-  .lok-grid { grid-template-columns: repeat(3, 1fr); gap: 3px; }
-  .lok-cell { font-size: 10px; padding: 3px 4px; border-radius: 6px; }
-  .lok-cell b { font-size: 11px; white-space: nowrap; }
-  .badge-line { font-size: 10px; min-height: 14px; }
-}
-@media (max-width: 920px) and (max-height: 460px) {
-  .lok-overlay { max-width: 176px; }
-  .badge-line { display: none; }
-}
-
-/* ---- Perbandingan jam 3 zona (Stasiun 1): tetap SATU BARIS seperti
-   laptop, kartunya menyusut mulus ---- */
-@media (max-width: 920px) {
-  .clock-overlay { top: 8px; }
-  .zrow { gap: 6px; }
-  .zcol { width: clamp(118px, 27vw, 220px); padding: 6px; }
-  .djam { font-size: clamp(15px, 2.6vw, 22px); }
-  .zhead small { display: none; }
-}
-
-/* ---- Teleskop & petunjuk: tetap di kanan-atas panggung (seperti laptop) ---- */
-@media (max-width: 920px) {
-  .tele-frame { top: 10px; right: 10px; width: clamp(104px, 24vw, 160px); height: clamp(104px, 24vw, 160px); }
-  .hint-chip { font-size: 11.5px; padding: 5px 10px; }
-  .stn-orbit-hint { font-size: 10px; white-space: normal; width: 88%; text-align: center; }
-}
-
-/* ---- Elemen pelengkap tetap ringkas di layar sempit (posisi sama) ---- */
-@media (max-width: 640px) {
-  .toast { font-size: 12.5px; padding: 9px 13px; }
-  .inv-t { font-size: 12.5px; }
-  .modal { padding: 15px 14px 16px; border-radius: 15px; }
-  .misi-cerita { font-size: 13px; }
-  .help-grid > div { font-size: 12.5px; }
-  .zoom-bar button { width: 42px; height: 42px; }
-  .saku-grid { grid-template-columns: 1fr; }
-  .saku-fig { max-width: 170px; margin: 0 auto; }
-  .fase-item canvas { width: 34px; height: 34px; }
-  .fase-item span { font-size: 10.5px; }
-}
 
 /* ---- Tombol sentuh sedikit lebih besar agar mudah ditekan
-   (ukuran saja — posisi & tata letak tetap sama) ---- */
+   (ukuran saja — posisi & tata letak tetap sama; setelah skala
+   panggung di HP, tombol ini tetap nyaman dijangkau jari) ---- */
 @media (pointer: coarse) {
   .btn { padding: 11px 16px; }
   .opt { padding: 11px 12px; }
   .inv-head { padding: 12px 11px; }
   .chip { padding: 9px 4px; }
   .zoom-bar button { width: 52px; height: 52px; font-size: 24px; }
+  .stage-zoom button { width: 48px; height: 48px; font-size: 24px; }
 }

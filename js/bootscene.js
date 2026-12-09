@@ -123,23 +123,35 @@ const BootScene = (() => {
 
   function resize() {
     if (!renderer) return;
-    const w = window.innerWidth, h = window.innerHeight;
+    /* Revisi 21 (panggung fix): kanvas pembuka berada DI DALAM panggung
+       1280×720 — ukurannya mengikuti elemen pembungkusnya (selalu 1280×720
+       piksel panggung), BUKAN ukuran jendela. Dengan begitu tata letak
+       Bumi-Bulan-kartu SELALU seperti tampilan laptop di semua perangkat
+       (perbaikan masukan 12: di HP Bumi tidak lagi ter-zoom & menumpuk
+       di tulisan kartu). */
+    const holder = renderer.domElement.parentElement;
+    const w = Math.max(2, holder ? holder.clientWidth : 1280);
+    const h = Math.max(2, holder ? holder.clientHeight : 720);
+    const sc = (typeof uiScale === 'function') ? (uiScale() || 1) : 1;
+    renderer.setPixelRatio(Math.min(3, (window.devicePixelRatio || 1) * Math.max(0.5, sc)));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     /* Revisi 17: Bumi + orbit Bulan diletakkan di TENGAH area kosong di sisi
        kiri kartu teks (dihitung dari posisi kartu sebenarnya), sehingga
        proporsional di semua ukuran layar: tidak menempel ke tengah layar dan
-       tidak tertutup kartu. Ponsel/layar sempit: di atas kartu. */
+       tidak tertutup kartu. Revisi 21: posisi kartu dikonversi ke piksel
+       panggung (getBoundingClientRect mengembalikan piksel layar fisik,
+       sehingga dibagi skala panggung). */
     if (stage) {
-      const lebar = w >= 860;
       const card = document.querySelector('#bootLoader .boot-card');
       const half = Math.tan(camera.fov * Math.PI / 360) * camera.position.length();  /* setengah tinggi dunia di z=0 */
-      const worldPerPx = (2 * half) / h;                                     /* satuan dunia per piksel */
+      const worldPerPx = (2 * half) / h;                                     /* satuan dunia per piksel panggung */
       const ORBIT_EXT = 345;                                                 /* radius orbit + Bulan (satuan model) */
-      if (lebar && card) {
+      if (card) {
         const r = card.getBoundingClientRect();
-        const areaW = Math.max(240, r.left);                                  /* lebar area kiri kartu (px) */
+        const cardLeft = r.left / sc;                                         /* tepi kiri kartu (piksel panggung) */
+        const areaW = Math.max(240, cardLeft);                                /* lebar area kiri kartu */
         const cxPx = areaW / 2;                                               /* pusat area kiri */
         const fitPx = Math.min(areaW * 0.94, h * 0.82);                       /* diameter maksimum yang muat */
         const s = Math.min(0.62, (fitPx * worldPerPx) / (2 * ORBIT_EXT));

@@ -81,7 +81,7 @@ const Stasiun2 = (() => {
         { f: 'juni', t: 'Amati posisi Bumi pada bulan Juni.', action: 'month-jun', actionLabel: 'Juni' },
         { f: 'september', t: 'Amati posisi Bumi pada bulan September.', action: 'month-sep', actionLabel: 'September' },
         { f: 'desember', t: 'Amati posisi Bumi pada bulan Desember.', action: 'month-dec', actionLabel: 'Desember' },
-        { f: 'tahun', t: 'Jalankan simulasi hingga Bumi menyelesaikan satu putaran mengelilingi Matahari. Gunakan penggeser percepatan bila ingin lebih cepat.', action: 'year', actionLabel: 'Jalankan Revolusi 1 Tahun', control: 'revspeed' }
+        { f: 'tahun', t: 'Jalankan simulasi hingga Bumi menyelesaikan satu putaran mengelilingi Matahari. Gunakan penggeser percepatan bila ingin lebih cepat.', action: 'year', actionLabel: 'Revolusi 1 Tahun', control: 'revspeed' }
       ],
       soal: [{ opts: [
         'Revolusi Bumi adalah gerakan Bumi mengelilingi Matahari selama sekitar 365¼ hari atau satu tahun.',
@@ -94,11 +94,11 @@ const Stasiun2 = (() => {
       ringkasan: 'Pilih posisi Maret, Juni, September, dan Desember. Bandingkan musim di Jepang, Australia, dan Indonesia.',
       tujuan: 'Menjelaskan pergantian musim di wilayah empat musim serta musim hujan dan kemarau di Indonesia.',
       langkah: [
-        { f: 'semi', t: 'Pilih Maret dan amati musim semi di Jepang.', action: 'month-mar', actionLabel: 'Tampilkan Maret' },
-        { f: 'panas', t: 'Pilih Juni; bandingkan musim panas di Jepang dengan musim dingin di Australia.', action: 'month-jun', actionLabel: 'Tampilkan Juni' },
-        { f: 'gugur', t: 'Pilih September dan amati musim gugur di Jepang.', action: 'month-sep', actionLabel: 'Tampilkan September' },
-        { f: 'dingin', t: 'Pilih Desember; bandingkan musim dingin di Jepang dengan musim panas di Australia.', action: 'month-dec', actionLabel: 'Tampilkan Desember' },
-        { f: 'hujanDanKemarau', t: 'Jalankan revolusi Bumi dan amati kartu Indonesia dari Januari hingga Desember. Perhatikan kapan musim hujan dan kemarau berlangsung.', action: 'year-seasons', actionLabel: 'Jalankan Revolusi & Amati Musim Indonesia', control: 'revspeed' }
+        { f: 'semi', t: 'Pilih Maret dan amati musim semi di Jepang.', action: 'month-mar', actionLabel: 'Maret' },
+        { f: 'panas', t: 'Pilih Juni; bandingkan musim panas di Jepang dengan musim dingin di Australia.', action: 'month-jun', actionLabel: 'Juni' },
+        { f: 'gugur', t: 'Pilih September dan amati musim gugur di Jepang.', action: 'month-sep', actionLabel: 'September' },
+        { f: 'dingin', t: 'Pilih Desember; bandingkan musim dingin di Jepang dengan musim panas di Australia.', action: 'month-dec', actionLabel: 'Desember' },
+        { f: 'hujanDanKemarau', t: 'Jalankan revolusi Bumi dan amati kartu Indonesia dari Januari hingga Desember. Perhatikan kapan musim hujan dan kemarau berlangsung.', action: 'year-seasons', actionLabel: 'Musim Indonesia', control: 'revspeed' }
       ],
       soal: [{ opts: [
         'Revolusi Bumi bersama kemiringan sumbu Bumi sekitar 23,5° menyebabkan perbedaan musim di berbagai wilayah.',
@@ -111,9 +111,9 @@ const Stasiun2 = (() => {
       ringkasan: 'Bandingkan posisi Bumi pada bulan Juni dan Desember. Perhatikan durasi siang dan malam di belahan Bumi utara dan selatan.',
       tujuan: 'Menjelaskan bahwa kemiringan sumbu Bumi dan revolusinya menyebabkan perbedaan lama siang dan malam di berbagai wilayah.',
       langkah: [
-        { f: 'durasi', t: 'Bandingkan kartu durasi siang dan malam di Jepang, Australia, dan Indonesia.', action: 'show-locations', actionLabel: 'Tampilkan Kartu Durasi' },
-        { f: 'jun', t: 'Pilih Juni. Bandingkan lama siang di Jepang (belahan Bumi utara) dan Australia (belahan Bumi selatan): Jepang mengalami siang lebih panjang, sedangkan Australia mengalami siang lebih pendek.', action: 'month-jun', actionLabel: 'Amati Posisi Juni' },
-        { f: 'des', t: 'Pilih Desember, lalu bandingkan dengan Juni. Amati Jepang (utara) dan Australia (selatan): di Jepang siang lebih pendek daripada Juni, sedangkan di Australia siang lebih panjang daripada Juni.', action: 'month-dec', actionLabel: 'Bandingkan dengan Desember' }
+        { f: 'durasi', t: 'Bandingkan kartu durasi siang dan malam di Jepang, Australia, dan Indonesia.', action: 'show-locations', actionLabel: 'Tampilkan Kartu' },
+        { f: 'jun', t: 'Pilih Juni. Bandingkan lama siang di Jepang (belahan Bumi utara) dan Australia (belahan Bumi selatan): Jepang mengalami siang lebih panjang, sedangkan Australia mengalami siang lebih pendek.', action: 'month-jun', actionLabel: 'Juni' },
+        { f: 'des', t: 'Pilih Desember, lalu bandingkan dengan Juni. Amati Jepang (utara) dan Australia (selatan): di Jepang siang lebih pendek daripada Juni, sedangkan di Australia siang lebih panjang daripada Juni.', action: 'month-dec', actionLabel: 'Desember' }
       ],
       soal: [{ opts: [
         'Kemiringan sumbu Bumi dan revolusi menyebabkan wilayah tertentu menerima cahaya Matahari lebih lama pada waktu yang berbeda.',
@@ -341,7 +341,7 @@ const Stasiun2 = (() => {
      kini menyinkronkan teks tombol LANGKAH (bukan tombol pengendali). */
   function syncYearBtn() {
     document.querySelectorAll('#inv_s2 .step-action[data-action="year"], #inv_s2 .step-action[data-action="year-seasons"]').forEach(b => {
-      const base = b.dataset.action === 'year-seasons' ? 'Jalankan Revolusi & Amati Musim Indonesia' : 'Jalankan Revolusi 1 Tahun';
+      const base = b.dataset.action === 'year-seasons' ? 'Musim Indonesia' : 'Revolusi 1 Tahun';
       b.innerHTML = iconSVG(autoYear ? 'pause' : 'orbit', 16) + '<span>' + (autoYear ? 'Hentikan Revolusi' : base) + '</span>';
     });
   }
@@ -486,7 +486,7 @@ const Stasiun2 = (() => {
       if (action === 'month-jun') pilihBulan(5);
       if (action === 'month-sep') pilihBulan(8);
       if (action === 'month-dec') pilihBulan(11);
-      if (action === 'show-locations') { const v = document.getElementById('stnView'); const on = !v.classList.contains('lok-on'); v.classList.toggle('lok-on', on); if (on) durationCardsShown = true; const b = document.querySelector('#inv_s2 .step-action[data-action=\"show-locations\"]'); if (b) b.querySelector('span').textContent = on ? 'Sembunyikan Kartu Pengamatan' : 'Tampilkan Kartu Pengamatan'; if (Inv) Inv.update(flags()); }
+      if (action === 'show-locations') { const v = document.getElementById('stnView'); const on = !v.classList.contains('lok-on'); v.classList.toggle('lok-on', on); if (on) durationCardsShown = true; const b = document.querySelector('#inv_s2 .step-action[data-action=\"show-locations\"]'); if (b) b.querySelector('span').textContent = on ? 'Sembunyikan Kartu' : 'Tampilkan Kartu'; if (Inv) Inv.update(flags()); }
     }
 
     /* Revisi 15: tombol Atur Ulang Kamera dihapus — tombol zoom +/− global. */

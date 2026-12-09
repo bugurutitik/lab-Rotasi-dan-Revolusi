@@ -7,6 +7,16 @@
    ============================================================ */
 'use strict';
 
+/* ---------------- Revisi 21: skala panggung fix ----------------
+   Seluruh UI berada dalam panggung 1280×720 yang diskalakan seragam
+   (app.js fitStage). Fungsi ini mengembalikan skala tersebut sehingga
+   resolusi render tetap tajam dan gerakan kamera terasa sama di semua
+   perangkat. */
+function uiScale() {
+  try { return (typeof App !== 'undefined' && App.stageScale) ? App.stageScale : 1; }
+  catch (e) { return 1; }
+}
+
 /* ---------------- Manajer scene ---------------- */
 const SceneMgr = (() => {
   const scenes = {};      /* id -> objek scene */
@@ -62,7 +72,10 @@ const SceneMgr = (() => {
     const hold = s.canvas.parentElement;
     if (!hold) return;
     const w = Math.max(2, hold.clientWidth), h = Math.max(2, hold.clientHeight);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    /* Revisi 21: panggung fix — piksel perangkat = piksel panggung × skala.
+       Kalikan pixelRatio dengan skala panggung agar render tetap tajam
+       saat panggung diperbesar di PC dan tidak boros saat diperkecil di HP. */
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(0.5, uiScale()));
     s.renderer.setPixelRatio(dpr);
     s.renderer.setSize(w, h, false);
     s.camera.aspect = w / h;
@@ -164,7 +177,10 @@ class OrbitCam {
   _move(e) {
     if (!this.enabled || !this._ptrs.has(e.pointerId)) return;
     const p = this._ptrs.get(e.pointerId);
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    /* Revisi 21: bagi delta pointer dengan skala panggung agar kecepatan
+       putar/pan/cubit terasa SAMA seperti di laptop pada semua perangkat. */
+    const sc = uiScale() || 1;
+    const dx = (e.clientX - p.x) / sc, dy = (e.clientY - p.y) / sc;
     p.x = e.clientX; p.y = e.clientY;
 
     if (this._ptrs.size === 1) {
@@ -176,7 +192,7 @@ class OrbitCam {
     } else if (this._ptrs.size === 2) {
       /* dua jari: cubit = zoom, geser bersama = PAN */
       const pts = [...this._ptrs.values()];
-      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) / sc;
       if (this._pinch != null && d > 0) {
         const f = 1 + (this._pinch - d) * this.zoomStep * 1.6;
         this.dist = Math.max(this.minDist, Math.min(this.maxDist, this.dist * f));
@@ -184,7 +200,7 @@ class OrbitCam {
       this._pinch = d;
       if (this.panEnabled && this._panMid) {
         const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-        this._pan(mid.x - this._panMid.x, mid.y - this._panMid.y);
+        this._pan((mid.x - this._panMid.x) / sc, (mid.y - this._panMid.y) / sc);
         this._panMid = mid;
       }
     }

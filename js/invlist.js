@@ -63,7 +63,7 @@ const InvList = (() => {
     /* Revisi 17: penggeser kecepatan revolusi Bulan */
     moonrev: { min: 0.25, max: 3, step: 0.05, value: 1,
       label: 'Kecepatan revolusi Bulan: <output class="step-out" data-out="moonrev">1,00x · 1 putaran ≈ 21 dtk</output>',
-      help: 'Geser ke kanan agar Bulan mengelilingi Bumi lebih cepat, ke kiri agar lebih lambat. 1,00x adalah kecepatan simulasi awal.' },
+      help: 'Geser ke kanan agar Bulan mengelilingi Bumi lebih cepat, ke kiri agar lebih lambat.' },
     moonorbit: { min: 0, max: 360, step: 1, value: 72,
       label: 'Posisi Bulan pada orbit: <output class="step-out" data-out="moonorbit">72°</output>',
       help: 'Geser perlahan dan berhenti di beberapa posisi berbeda untuk mengamati bentuk Bulan yang terang.' },
@@ -209,10 +209,31 @@ const InvList = (() => {
            sudah dikerjaki/selesai tidak diulang narasinya — narasi
            sebelumnya dihentikan (berganti halaman). */
         if (!st.ans[i] && !started.has(i)) Narasi.play('s' + stId[1] + '_m' + (i + 1));
+        /* Revisi 21: misi yang sedang dikerjakan dibuka lagi — putar
+           narasi kegiatan aktif (kegiatan berikutnya yang belum selesai). */
+        else if (!st.ans[i] && !st.exp[i] && started.has(i)) playStepNarasi(i, firstOpenStep(i));
         else Narasi.stop();
       }
       if (on !== false) refreshStepLocks(i);
     }
+    /* ---------- Revisi 21: NARASI SETIAP KEGIATAN ----------
+       Saat eksperimen diklik (Mulai Eksperimen), kegiatan muncul
+       langsung dan narasi kegiatan PERTAMA otomatis berbunyi;
+       setiap kegiatan berikutnya berbunyi begitu kegiatan sebelumnya
+       selesai (kegiatannya terbuka). Berkas: sN_mK_aL (28 kegiatan). */
+    function firstOpenStep(i) {
+      if (!INV[i]) return -1;
+      for (let j = 0; j < INV[i].langkah.length; j++) {
+        const li = el(`st_${stId}_${i}_${j}`);
+        if (!li || !li.classList.contains('ok')) return j;
+      }
+      return -1;
+    }
+    function playStepNarasi(i, j) {
+      if (j < 0 || !INV[i] || !INV[i].langkah[j]) return;
+      Narasi.play('s' + stId[1] + '_m' + (i + 1) + '_a' + (j + 1));
+    }
+
     function nextOpen(from) {
       for (let i = from + 1; i < total; i++) if (!st.ans[i]) return i;
       for (let i = 0; i < total; i++) if (!st.ans[i]) return i;
@@ -380,9 +401,9 @@ const InvList = (() => {
         const card = el(`inv_${stId}_${i}`);
         if (card) card.classList.add('started');
         AudioSys.play('click');
-        /* Revisi 20: narasi pengantar sudah diputar saat kartu dibuka —
-           hentikan sisa narasinya saat eksperimen dimulai. */
-        Narasi.stop();
+        /* Revisi 21: kegiatan muncul langsung saat eksperimen diklik —
+           narasi pengantar misi diganti narasi kegiatan PERTAMA. */
+        playStepNarasi(i, 0);
         if (opts.onStart) opts.onStart(i);
         if (opts.getFlags) update(opts.getFlags());
         refreshStepLocks(i);
@@ -531,6 +552,17 @@ const InvList = (() => {
       li.classList.add('ok');
       const marker = li.querySelector('.ic');
       if (marker && !wasDone) marker.outerHTML = iconSVG('check', 15);
+      /* Revisi 21: satu kegiatan baru saja selesai → kegiatan BERIKUTNYA
+         terbuka; putar narasinya. (Kegiatan terakhir → -1, narasi soal
+         diputar oleh update(); misi tuntas/terkunci tidak bersuara.) */
+      if (!wasDone && li.id && li.id.indexOf('st_') === 0) {
+        const p = li.id.split('_');          /* st_s1_0_2 */
+        const mi = +p[2];
+        if (!isNaN(mi) && mi === activeIndex && started.has(mi)
+            && !st.exp[mi] && !st.ans[mi]) {
+          playStepNarasi(mi, firstOpenStep(mi));
+        }
+      }
     }
 
     function stepActionsDone(step, i, j, flags) {

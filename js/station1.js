@@ -68,9 +68,9 @@ const Stasiun1 = (() => {
       ringkasan: 'Kamu akan mengamati Bumi dari luar angkasa, lalu menjalankan putarannya untuk mengenali gerakan Bumi pada porosnya.',
       tujuan: 'Menjelaskan pengertian rotasi Bumi, arah rotasinya, dan waktu yang diperlukan untuk satu kali rotasi.',
       langkah: [
-        { f: 'putar', t: 'Jalankan Bumi, amati arah putarannya pada poros, lalu ubah kecepatannya untuk membandingkan simulasi.', action: 'rotate', actionLabel: 'Putar / Hentikan Bumi', control: 'speed' },
-        { f: 'sumbu', t: 'Tampilkan garis sumbu untuk melihat poros khayal dari Kutub Utara ke Kutub Selatan.', action: 'axis', actionLabel: 'Tampilkan Garis Sumbu' },
-        { f: 'balik', t: 'Coba BALIKKAN arah rotasi Bumi menjadi searah jarum jam, lalu amati dari mana Matahari seolah terbit. Setelah itu, kembalikan rotasi Bumi ke arah aslinya: berlawanan arah jarum jam bila dilihat dari Kutub Utara — dari barat ke timur.', action: 'dir-flip', actionLabel: 'Balik Arah Rotasi' }
+        { f: 'putar', t: 'Jalankan Bumi, amati arah putarannya pada poros, lalu ubah kecepatannya untuk membandingkan simulasi.', action: 'rotate', actionLabel: 'Putar Bumi', control: 'speed' },
+        { f: 'sumbu', t: 'Tampilkan garis sumbu untuk melihat poros khayal dari Kutub Utara ke Kutub Selatan.', action: 'axis', actionLabel: 'Garis Sumbu' },
+        { f: 'balik', t: 'Coba BALIKKAN arah rotasi Bumi menjadi searah jarum jam, lalu amati dari mana Matahari seolah terbit. Setelah itu, kembalikan rotasi Bumi ke arah aslinya: berlawanan arah jarum jam bila dilihat dari Kutub Utara — dari barat ke timur.', action: 'dir-flip', actionLabel: 'Balik Arah' }
       ],
       soal: [{ opts: [
         'Rotasi Bumi adalah perputaran Bumi pada porosnya dari barat ke timur selama kira-kira 24 jam.',
@@ -83,8 +83,8 @@ const Stasiun1 = (() => {
       ringkasan: 'Amati bagian Bumi yang terkena cahaya Matahari. Ikuti penanda pengamat ketika Bumi berputar dan perhatikan perubahan keadaan langit.',
       tujuan: 'Menjelaskan terjadinya siang dan malam serta gerak semu harian Matahari akibat rotasi Bumi.',
       langkah: [
-        { f: 'siangMalam', t: 'Ikuti penanda Jakarta saat terkena cahaya Matahari (siang) dan saat membelakangi cahaya (malam).', action: 'follow-jakarta', actionLabel: 'Ikuti Jakarta: Amati Siang dan Malam' },
-        { f: 'gerakSemu', t: 'Amati gerak semu harian: Matahari tampak terbit di timur dan bergerak ke barat.', action: 'sun-path', actionLabel: 'Amati Gerak Semu Matahari' }
+        { f: 'siangMalam', t: 'Ikuti penanda Jakarta saat terkena cahaya Matahari (siang) dan saat membelakangi cahaya (malam).', action: 'follow-jakarta', actionLabel: 'Ikuti Jakarta' },
+        { f: 'gerakSemu', t: 'Amati gerak semu harian: Matahari tampak terbit di timur dan bergerak ke barat.', action: 'sun-path', actionLabel: 'Gerak Semu' }
       ],
       soal: [{ opts: [
         'Rotasi Bumi menyebabkan pergantian siang dan malam; Matahari tampak bergerak dari timur ke barat karena gerak semu harian.',
@@ -97,8 +97,8 @@ const Stasiun1 = (() => {
       ringkasan: 'Bandingkan posisi Jakarta, Makassar, dan Jayapura pada Bumi. Buka peta zona waktu dan perhatikan tiga jam digital.',
       tujuan: 'Menjelaskan hubungan rotasi Bumi dengan perbedaan waktu serta mengenali WIB, WITA, dan WIT.',
       langkah: [
-        { f: 'peta', t: 'Buka peta dan kenali pembagian wilayah Indonesia menjadi WIB, WITA, dan WIT. Perhatikan garis putus-putus yang menjadi batas antarzona.', action: 'zone-map', actionLabel: 'Buka Peta Zona Waktu' },
-        { f: 'timur', t: 'Tampilkan perbandingan jam Jakarta (WIB) dan Jayapura (WIT). Jayapura berada lebih ke timur sehingga waktunya dua jam lebih dahulu. Jalankan waktu, lalu amati bahwa selisih jam tetap dua jam.', action: 'compare-clocks', actionLabel: 'Tampilkan Perbandingan Jam', action2: 'time-run', action2Label: 'Jalankan Waktu' }
+        { f: 'peta', t: 'Buka peta dan kenali pembagian wilayah Indonesia menjadi WIB, WITA, dan WIT. Perhatikan garis putus-putus yang menjadi batas antarzona.', action: 'zone-map', actionLabel: 'Peta Zona Waktu' },
+        { f: 'timur', t: 'Tampilkan perbandingan jam Jakarta (WIB) dan Jayapura (WIT). Jayapura berada lebih ke timur sehingga waktunya dua jam lebih dahulu. Jalankan waktu, lalu amati bahwa selisih jam tetap dua jam.', action: 'compare-clocks', actionLabel: 'Perbandingan Jam', action2: 'time-run', action2Label: 'Jalankan Waktu' }
       ],
       soal: [{ opts: [
         'Karena Bumi berotasi dan Indonesia terbagi menjadi WIB, WITA, dan WIT dengan selisih satu jam.',
@@ -444,7 +444,7 @@ const Stasiun1 = (() => {
     if (b) {
       b.className = 'btn small step-action' + (dir === 1 ? '' : ' danger');
       b.innerHTML = iconSVG(dir === 1 ? 'arrowccw' : 'arrowcw', 14) +
-        '<span>' + (dir === 1 ? 'Balik Arah Rotasi (utk eksperimen)' : 'Kembalikan Arah Rotasi Normal') + '</span>';
+        '<span>' + (dir === 1 ? 'Balik Arah' : 'Kembalikan Arah') + '</span>';
     }
   }
 
@@ -460,13 +460,13 @@ const Stasiun1 = (() => {
   }
   function syncAxisBtn() {
     const b = document.querySelector('#inv_s1 .step-action[data-action="axis"]');
-    if (b) b.innerHTML = iconSVG('target', 14) + '<span>' + (axisVisible ? 'Sembunyikan Garis Sumbu' : 'Tampilkan Garis Sumbu') + '</span>';
+    if (b) b.innerHTML = iconSVG('target', 14) + '<span>' + (axisVisible ? 'Sembunyikan Sumbu' : 'Tampilkan Sumbu') + '</span>';
   }
 
   /* Revisi 12: label tombol peta pada LANGKAH misi (tombol panel dobel dihapus) */
   function updateTexBtnLabel() {
     const b = document.querySelector('#inv_s1 .step-action[data-action="zone-map"]');
-    if (b) b.innerHTML = iconSVG('globe', 14) + '<span>' + (texZones ? 'Sembunyikan Peta Zona Waktu' : 'Buka Peta Zona Waktu') + '</span>';
+    if (b) b.innerHTML = iconSVG('globe', 14) + '<span>' + (texZones ? 'Sembunyikan Peta' : 'Buka Peta') + '</span>';
   }
 
   /* ganti tekstur peta (manual = ditekan siswa → dicatat) */
@@ -605,7 +605,7 @@ const Stasiun1 = (() => {
           else camHome();
         }
         stopped = false; syncStopBtn();
-        setBtnText('follow-jakarta', followJakarta ? 'Kembali ke Pandangan Bumi' : 'Ikuti Jakarta: Amati Siang dan Malam');
+        setBtnText('follow-jakarta', followJakarta ? 'Kembali ke Pandangan Bumi' : 'Ikuti Jakarta');
       }
       if (action === 'sun-path') {
         const v = view();
@@ -620,7 +620,7 @@ const Stasiun1 = (() => {
           if (S && S.controls) S.controls.flyTo({ dist: 1500, theta: 0.12, phi: 1.28, target: new THREE.Vector3(500, 20, 0) });
         } else camHome();
         syncStopBtn();
-        setBtnText('sun-path', on ? 'Kembali ke Pandangan Bumi' : 'Amati Gerak Semu Matahari');
+        setBtnText('sun-path', on ? 'Kembali ke Pandangan Bumi' : 'Gerak Semu');
       }
       if (action === 'zone-map') {
         const on = !texZones;
@@ -638,7 +638,7 @@ const Stasiun1 = (() => {
           stopped = true; simT = 10; syncStopBtn();    /* beku: WIB 10.00 · WITA 11.00 · WIT 12.00 */
           camIndo(260);
         } else if (!texZones) camHome();
-        setBtnText('compare-clocks', on ? 'Sembunyikan Perbandingan Jam' : 'Tampilkan Perbandingan Jam');
+        setBtnText('compare-clocks', on ? 'Sembunyikan Jam' : 'Tampilkan Jam');
       }
       if (action === 'time-run') {
         stopped = !stopped; syncStopBtn();

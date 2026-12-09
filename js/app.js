@@ -24,6 +24,23 @@ const App = (() => {
   let mode = 'boot';          /* boot | hub | station */
   let victoryT = null;
 
+  /* =================== Revisi 21: PANGGUNG FIX 1280×720 ("fit stage") ===================
+     Konsep dari aplikasi referensi "Laboratorium Maya IPAS": seluruh antarmuka
+     dirancang tetap pada panggung 1280×720 lalu diskalakan seragam agar PAS di
+     HP, tablet, PC, dan laptop — ukuran teks menyesuaikan perangkat tanpa
+     bertumpuk. Skala terakhir disimpan agar modul 3D (lab3d, bootscene, dan
+     hitungan teleskop) dapat mengonversi piksel layar <-> piksel panggung. */
+  const STAGE_W = 1280, STAGE_H = 720;
+  let stageScale = 1;
+  function fitStage() {
+    const st = document.getElementById('stage');
+    if (!st) return;
+    const s = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+    stageScale = s;
+    st.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    if (typeof SceneMgr !== 'undefined') SceneMgr.onResize();
+  }
+
   /* =================== UTIL UI =================== */
   function toast(msg, type = '') {
     const wrap = document.getElementById('toastWrap');
@@ -272,6 +289,7 @@ const App = (() => {
   function boot() {
     fillIcons();
     initRotateOverlay();   /* Revisi 19: overlay miringkan HP saat layar berdiri */
+    fitStage();            /* Revisi 21: pasangkan panggung fix ke ukuran jendela */
     const startBtn0 = document.getElementById('bootStart');
     startBtn0.innerHTML = iconSVG('rocket', 20) + '<span>MULAI MISI!</span>';
     wireUI();
@@ -400,7 +418,9 @@ const App = (() => {
     });
 
     /* Revisi 13: musik & efek suara digabung dalam satu tombol popover.
-       Revisi 19: popover kini memuat volume Narasi / Musik Latar / Efek Suara. */
+       Revisi 19: popover memuat volume Narasi / Musik Latar / Efek Suara.
+       Revisi 21: tiga tombol matikan digabung menjadi SATU tombol MUTE
+       di bagian paling bawah popover (btnMuteAll). */
     const audioBtn = document.getElementById('btnAudio');
     const audioPop = document.getElementById('audioPop');
     function syncAudioUI() {
@@ -418,22 +438,22 @@ const App = (() => {
       const mEl = document.getElementById('musicState');
       const sEl = document.getElementById('sfxState');
       const nEl = document.getElementById('narasiState');
-      const bM = document.getElementById('btnMusic');
-      const bS = document.getElementById('btnSfx');
-      const bN = document.getElementById('btnNarasi');
       if (mEl) { mEl.textContent = st.musicOn ? 'NYALA' : 'MATI'; mEl.classList.toggle('off', !st.musicOn); }
       if (sEl) { sEl.textContent = st.sfxOn ? 'NYALA' : 'MATI'; sEl.classList.toggle('off', !st.sfxOn); }
       if (nEl) { nEl.textContent = st.narasiOn !== false ? 'NYALA' : 'MATI'; nEl.classList.toggle('off', st.narasiOn === false); }
-      const mB = document.getElementById('musicStateBtn');
-      const sB = document.getElementById('sfxStateBtn');
-      const nB = document.getElementById('narasiOn');
-      if (mB) { mB.textContent = st.musicOn ? 'NYALA' : 'MATI'; mB.classList.toggle('off', !st.musicOn); }
-      if (sB) { sB.textContent = st.sfxOn ? 'NYALA' : 'MATI'; sB.classList.toggle('off', !st.sfxOn); }
-      if (nB) { nB.textContent = st.narasiOn !== false ? 'NYALA' : 'MATI'; nB.classList.toggle('off', st.narasiOn === false); }
-      if (bM) bM.classList.toggle('off', !st.musicOn);
-      if (bS) bS.classList.toggle('off', !st.sfxOn);
-      if (bN) bN.classList.toggle('off', st.narasiOn === false);
-      if (audioBtn) audioBtn.classList.toggle('off', !st.musicOn && !st.sfxOn && st.narasiOn === false);
+      /* tombol MUTE gabungan (Revisi 21) */
+      const allOff = !st.musicOn && !st.sfxOn && st.narasiOn === false;
+      const bM = document.getElementById('btnMuteAll');
+      if (bM) {
+        const tEl = bM.querySelector('.audio-t');
+        const stEl = bM.querySelector('.audio-state');
+        if (tEl) tEl.textContent = allOff ? 'Nyalakan Semua Suara' : 'Matikan Semua Suara';
+        if (stEl) { stEl.textContent = allOff ? 'MATI' : 'NYALA'; stEl.classList.toggle('off', allOff); }
+        bM.classList.toggle('off', allOff);
+        const icn = bM.querySelector('.ic-narasi');
+        if (icn) icn.innerHTML = iconSVG(allOff ? 'mute' : 'speaker', 16);
+      }
+      if (audioBtn) audioBtn.classList.toggle('off', allOff);
     }
     if (audioBtn) audioBtn.addEventListener('click', e => {
       e.stopPropagation();
@@ -444,11 +464,19 @@ const App = (() => {
     });
     /* Revisi 20: popover suara HANYA ditutup lewat tombolnya sendiri
        (klik di luar tidak lagi menutup popup). */
-    /* Revisi 19: tombol narasi — nyala/matikan + putar ulang narasi terakhir */
-    const btnNarasiToggle = document.getElementById('btnNarasi');
-    if (btnNarasiToggle) btnNarasiToggle.addEventListener('click', () => {
-      const on = Narasi.toggle();
-      toast(on ? 'Narasi pemandu menyala' : 'Narasi pemandu dimatikan', 'info');
+    /* Revisi 21: SATU tombol MUTE untuk semua suara (menggantikan tiga
+       tombol matikan narasi/musik/efek suara). Ditekan saat ada kanal yang
+       menyala -> matikan SEMUA; ditekan saat semua mati -> nyalakan SEMUA. */
+    const btnMuteAll = document.getElementById('btnMuteAll');
+    if (btnMuteAll) btnMuteAll.addEventListener('click', () => {
+      const st = Store.getSettings();
+      const allOff = !st.musicOn && !st.sfxOn && st.narasiOn === false;
+      const want = allOff;   /* semua mati -> nyalakan; ada yang nyala -> matikan */
+      st.musicOn = want; st.sfxOn = want; st.narasiOn = want;
+      Store.saveSettings(st);
+      if (!want) Narasi.stop();           /* mati: hentikan narasi berjalan */
+      AudioSys.applyMusic();
+      toast(want ? 'Semua suara dinyalakan' : 'Semua suara dimatikan (mute)', 'info');
       syncAudioUI();
       AudioSys.play('click');
     });
@@ -480,17 +508,6 @@ const App = (() => {
     wireVolume('volNarasi', 'volNarasiVal', (s, v) => { s.narasi = v; Narasi.setVolume(v); });
     wireVolume('volMusic', 'volMusicVal', (s, v) => { s.music = v; AudioSys.applyMusic(); });
     wireVolume('volSfx', 'volSfxVal', (s, v) => { s.sfx = v; AudioSys.setSfxVolume(v); });
-    document.getElementById('btnMusic').addEventListener('click', () => {
-      const on = AudioSys.toggleMusic();
-      toast(on ? 'Musik latar menyala' : 'Musik latar dimatikan', 'info');
-      syncAudioUI();
-      AudioSys.play('click');
-    });
-    document.getElementById('btnSfx').addEventListener('click', () => {
-      const on = AudioSys.toggleSfx();
-      syncAudioUI();
-      AudioSys.play('click');
-    });
     document.getElementById('btnFull').addEventListener('click', () => {
       AudioSys.play('click');
       if (!document.fullscreenElement) {
@@ -546,7 +563,9 @@ const App = (() => {
     /* Revisi 20: popup/modal HANYA ditutup lewat tombol X atau tombol
        aksinya — klik di luar popup tidak lagi menutupnya. */
 
-    window.addEventListener('resize', () => SceneMgr.onResize());
+    /* Revisi 21: panggung fix — ukuran jendela berubah -> paskan ulang skala
+       panggung, lalu ikut menyesuaikan resolusi kanvas 3D. */
+    window.addEventListener('resize', () => { fitStage(); });
     window.addEventListener('keydown', e => {
       if (e.code === 'Escape') {
         /* Revisi 20: Escape tidak lagi menutup popup (hanya tombol X);
@@ -608,7 +627,9 @@ const App = (() => {
   /* =================== API =================== */
   return {
     boot, toast, confirm: confirmBox, notifyDone,
-    get mode() { return mode; }
+    get mode() { return mode; },
+    get stageScale() { return stageScale; },   /* Revisi 21: skala panggung fix */
+    fitStage
   };
 })();
 
