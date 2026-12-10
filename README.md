@@ -240,3 +240,9 @@ Teks lengkap tiap narasi tersimpan di folder `teks_narasi/` dengan nama berkas y
 1. **Jeda pengamatan antarkegiatan** — setelah narasi pengamatan satu kegiatan selesai, aplikasi berdiam dulu selama waktu pengamatan yang relevan (4,5–8 detik per kegiatan), baru narasi kegiatan berikutnya muncul: *"Kalau kamu sudah selesai mengamati, selanjutnya tekan tombol …"*. Selama jeda, kegiatan berikutnya tetap terkunci. Berlaku di seluruh 28 kegiatan, semua misi dan stasiun, termasuk jeda sebelum narasi ajakan menjawab soal.
 2. **Narasi ruang angkasa setelah stasiun selesai** — kembali ke ruang angkasa setelah menuntaskan sebuah stasiun, narasi mengajak memilih stasiun lain (`p11_hub_done`); bila ketiga stasiun telah tuntas, narasi mengarahkan ke Kapal Induk Refleksi (`p12_hub_all`).
 3. 19 narasi dibuat ulang dan 2 narasi baru ditambahkan (total 97 MP3 + 97 transkrip di `teks_narasi/`).
+
+## Revisi 25 — "tombol tambah dan tombol kurang", narasi semua tab Informasi, pilihan jawaban menyusul narasi
+
+1. **Narasi zoom** — "tombol plus dan minus" pada narasi ruang angkasa dan Panduan Singkat diganti "tombol tambah dan tombol kurang" (2 MP3 dibuat ulang).
+2. **Narasi setiap tab Informasi** — tab Referensi (`p52_referensi`), Kredit (`p53_kredit`), dan Pengembang (`p54_pengembang`) kini bersuara otomatis saat dibuka, menyertai Tentang Media dan Panduan Singkat.
+3. **Pilihan jawaban menyusul narasi** — setelah eksperimen selesai, pertanyaan tampil lebih dulu; teks pilihan A/B/C muncul berbarengan dengan dimulainya narasi ajakan menjawab soal (sebelumnya langsung tampil).

@@ -71,3 +71,10 @@ REVISI 24
 - Narasi ajakan kegiatan 2..N kini dibuka "Kalau kamu sudah selesai mengamati, selanjutnya tekan tombol ..." (18 berkas dibuat ulang + narasi gabungan s3_m3_a2).
 - Narasi baru di halaman angkasa setelah sebuah stasiun selesai: mengajak memilih stasiun lain (p11_hub_done), atau menuju Kapal Induk Refleksi bila semua stasiun tuntas (p12_hub_all).
 - Lihat CHANGELOG.txt untuk rincian lengkap.
+
+
+REVISI 25
+- Narasi "tombol plus dan minus" diganti "tombol tambah dan tombol kurang" (p10_hub, p40_rotate dibuat ulang).
+- Tab Referensi, Kredit, dan Pengembang pada menu Informasi kini punya narasi pemandu sendiri (p52_referensi, p53_kredit, p54_pengembang) yang berbunyi otomatis saat tab dibuka.
+- Setelah eksperimen terakhir selesai, pilihan jawaban soal TIDAK langsung muncul; pertanyaan tampil dulu, dan teks pilihan A/B/C muncul berbarengan dengan dimulainya narasi ajakan menjawab.
+- Lihat CHANGELOG.txt untuk rincian lengkap.
