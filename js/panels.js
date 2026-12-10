@@ -124,10 +124,13 @@ const Panels = (() => {
 
   /* ============ Modal TENTANG MEDIA / INFORMASI (5 tab) ============
      Revisi 16: modal 4 tab. Revisi 22: tombol bantuan terpisah dihapus —
-     Panduan Singkat menjadi tab ke-2 di dalam modal Informasi ini. */
+     Panduan Singkat menjadi tab ke-2 di dalam modal Informasi ini.
+     Revisi 25: SETIAP tab bersuara otomatis saat dibuka (properti narasi):
+     media → p50_tentang, panduan → p40_rotate, referensi → p52_referensi,
+     kredit → p53_kredit, pengembang → p54_pengembang. */
   const TENTANG_TABS = [
     {
-      id: 'media', ikon: 'orbit', judul: 'Tentang Media',
+      id: 'media', ikon: 'orbit', judul: 'Tentang Media', narasi: 'p50_tentang',
       isi: `
         <p><b>OTABUMI 3D — Misi Astronot Jagat Raya</b> (Laboratorium Maya IPAS — Rotasi dan Revolusi Bumi) adalah media pembelajaran interaktif tiga dimensi untuk IPAS Kelas VI Sekolah Dasar. Media ini mengajak murid berperan sebagai Peneliti Muda yang menjelajahi tiga kubah laboratorium: gerak rotasi Bumi dan perbedaan waktu antarwilayah Indonesia, revolusi Bumi dan pergantian musim, serta gerakan Bulan yang menghasilkan fase Bulan dan kunci pasang surut.</p>
         <p>Setiap stasiun berisi <b>tiga misi penyelidikan</b> berurutan: murid menjalankan simulasi tiga dimensi — memutar Bumi, menggeser posisi Bulan pada orbitnya, mengamati bendera penanda di permukaan Bulan — lalu menjawab pertanyaan pemahaman. Langkah pengamatan tercentang hijau secara otomatis ketika bukti pengamatan terpenuhi, sehingga guru dapat memantau kemajuan tiap murid langsung dari aplikasi. Setiap misi juga dilengkapi <b>narasi pemandu bersuara</b> yang dapat diputar ulang kapan saja.</p>
@@ -143,7 +146,7 @@ const Panels = (() => {
     {
       /* Revisi 22: Panduan Singkat dipindah dari tombol bantuan terpisah
          menjadi tab di dalam modal Informasi. */
-      id: 'panduan', ikon: 'help', judul: 'Panduan Singkat',
+      id: 'panduan', ikon: 'help', judul: 'Panduan Singkat', narasi: 'p40_rotate',
       isi: `
         <div class="help-grid">
           <div><b>Pilih stasiun:</b> Klik stasiun tujuan. Astronot akan berpindah otomatis.</div>
@@ -158,7 +161,7 @@ const Panels = (() => {
         </div>`
     },
     {
-      id: 'referensi', ikon: 'book', judul: 'Referensi',
+      id: 'referensi', ikon: 'book', judul: 'Referensi', narasi: 'p52_referensi',
       isi: `
         <h4>Referensi Materi</h4>
         <p>Diadaptasi dari buku: Amalia Fitri, Ati Haviati Oktora, Ekatania Tresnasari, dan Maria Jeanindya Wahyudi. (2025). <i>Ilmu Pengetahuan Alam dan Sosial untuk SD/MI Kelas VI</i>. Kementerian Pendidikan Dasar dan Menengah Republik Indonesia. ISBN 978-634-00-2164-6. — Bab 6: Mengembara di Jagat Raya (halaman 141–162).</p>
@@ -168,7 +171,7 @@ const Panels = (() => {
         <p>Murid dapat menjelaskan hubungan rotasi dan revolusi di tata surya dengan peristiwa sehari-hari di Bumi.</p>`
     },
     {
-      id: 'kredit', ikon: 'star', judul: 'Kredit',
+      id: 'kredit', ikon: 'star', judul: 'Kredit', narasi: 'p53_kredit',
       isi: `
         <h4>Sumber Aset</h4>
         <p><b>Seluruh aset media ini dibuat sendiri (original)</b> oleh pengembang bersama asisten kecerdasan buatan <b>z.ai</b> — bukan hasil unduhan dari sumber pihak ketiga — meliputi:</p>
@@ -183,7 +186,7 @@ const Panels = (() => {
         <p>Pustaka pihak ketiga: <b>Three.js</b> (lisensi terbuka MIT) untuk render tiga dimensi.</p>`
     },
     {
-      id: 'pengembang', ikon: 'user', judul: 'Pengembang',
+      id: 'pengembang', ikon: 'user', judul: 'Pengembang', narasi: 'p54_pengembang',
       isi: `
         <div class="dev-grid">
           <div class="dev-foto"><img src="assets/img/dev-photo.png" alt="Foto Titik Ambarwati, S.Pd."></div>
@@ -224,20 +227,18 @@ const Panels = (() => {
       body.innerHTML = TENTANG_TABS[i].isi;
       if (typeof AudioSys !== 'undefined') AudioSys.play('flip');
       /* Revisi 22: tab Panduan Singkat bersuara sendiri (p40_rotate);
-         meninggalkan tab itu menghentikan narasinya. */
-      if (TENTANG_TABS[i].id === 'panduan') {
-        Narasi.play('p40_rotate');
-      } else if (Narasi.playingKey() === 'p40_rotate') {
-        Narasi.stop();
-      }
+         meninggalkan tab itu menghentikan narasinya.
+         Revisi 25: kini SETIAP tab punya narasinya sendiri — diputar saat
+         tab dibuka (Narasi.play otomatis menghentikan narasi tab lama).
+         Menekan tab yang sedang aktif TIDAK mengulang narasinya dari awal. */
+      const nk = TENTANG_TABS[i].narasi;
+      if (nk && Narasi.playingKey() !== nk) Narasi.play(nk);
     }
     tabs.forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
     root.querySelector('[data-close]').addEventListener('click', closeModal);
     root.classList.add('open');
     root.setAttribute('aria-hidden', 'false');
-    show(0);
-    /* Revisi 20: narasi Tentang Media otomatis saat dibuka */
-    Narasi.play('p50_tentang');
+    show(0);   /* Revisi 25: narasi p50_tentang diputar dari show(0) */
   }
 
   function closeModal() {

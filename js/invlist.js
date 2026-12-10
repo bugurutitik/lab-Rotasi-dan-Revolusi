@@ -105,6 +105,8 @@ const InvList = (() => {
     const started = new Set();
     const actionDone = new Set(); /* langkah tombol selesai pada misi ini saja */
     st.exp.forEach((v, i) => { if (v || st.ans[i]) started.add(i); });
+    const quizShown = new Set();
+    st.exp.forEach((v, i) => { if (v || st.ans[i]) quizShown.add(i); });
     let activeIndex = -1;
     const solved = new Set();          /* kunci "i:k" soal yang benar sesi ini */
     let allDoneFired = st.ans.every(Boolean);
@@ -289,6 +291,13 @@ const InvList = (() => {
            narasi kegiatan aktif (kegiatan berikutnya yang belum selesai). */
         else if (!st.ans[i] && !st.exp[i] && started.has(i)) playStepNarasi(i, firstOpenStep(i));
         else Narasi.stop();
+        /* Revisi 25: kartu misi yang eksperimennya sudah selesai dibuka
+           ULANG setelah momen narasi soalnya terlewat/dibatalkan navigasi
+           — tampilkan pilihan jawabannya langsung (tanpa menunggu lagi). */
+        if (st.exp[i] && !st.ans[i] && !quizShown.has(i)) {
+          quizShown.add(i);
+          renderQuiz(i);
+        }
       }
       if (on !== false) refreshStepLocks(i);
     }
@@ -442,6 +451,18 @@ const InvList = (() => {
           <div class="inv-lockq">${iconSVG('lock', 16)}
             <span>Soal misi ${i + 1} masih terkunci. Selesaikan langkah pengamatan di atas terlebih dahulu.</span>
           </div>`;
+        return;
+      }
+
+      /* Revisi 25: eksperimen selesai tetapi narasi ajakan menjawab belum
+         berbunyi — tampilkan PERTANYAAN saja; teks pilihan jawaban muncul
+         berbarengan saat narasinya mulai (dipicu dari update()/setOpen). */
+      if (!quizShown.has(i)) {
+        box.innerHTML = it.soal.map((Q, k) => `
+          <div class="quiz-q quiz-waiting">
+            <div class="q-t"><span class="q-n">${k + 1}</span><span>${Q.q || it.tanya}</span></div>
+            <div class="quiz-wait">${iconSVG('speaker', 15)}<span class="quiz-wait-dots"><i></i><i></i><i></i></span></div>
+          </div>`).join('');
         return;
       }
 
@@ -727,7 +748,13 @@ const InvList = (() => {
              sama dengan transisi antarkegiatan. */
           const soalKey = 's' + stId[1] + '_m' + (i + 1) + '_soal';
           waitNext = { i, j: -1, act: () => {
-            if (activeIndex === i && !st.ans[i]) Narasi.play(soalKey);
+            if (activeIndex === i && !st.ans[i]) {
+              /* Revisi 25: teks pilihan jawaban MUNCUL BERBARENGAN dengan
+                 dimulainya narasi ajakan menjawab soal. */
+              quizShown.add(i);
+              renderQuiz(i);
+              Narasi.play(soalKey);
+            }
           } };
           refreshStepLocks(i);
         }
