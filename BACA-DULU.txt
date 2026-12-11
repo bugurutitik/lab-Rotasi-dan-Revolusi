@@ -92,3 +92,9 @@ REVISI 27
 - Stasiun Revolusi Bumi: wilayah Indonesia (hijau), Jepang (merah), dan Australia (oranye) kini TERWARNAI pada bola bumi (tekstur baru earth_negara.png) agar pemain tahu letak ketiga negara itu.
 - Label 7 tombol kegiatan disamakan dengan nama yang disebut narasinya (Garis Sumbu, Peta Zona Waktu, Perbandingan Jam, Bendera Penanda, Teleskop, Kalender Fase, Orbit Matahari).
 - Lihat CHANGELOG.txt untuk rincian lengkap.
+
+REVISI 28
+- Halaman awal senyap: modal TUJUAN PEMBELAJARAN kini selalu tampil pertama saat MULAI MISI ditekan — musik latar dan narasi berbunyi bersamaan dengannya. Pilihan "Lanjutkan Misi Sebelumnya?" bagi pemain lama tampil setelah tombol "Terbang ke Ruang Angkasa!".
+- Error WebGL ("Error creating WebGL context") ditangani: bila perangkat tidak mendukung WebGL, aplikasi otomatis masuk MODE 2D — latar bintang 2D + tombol navigasi stasiun di bawah layar, tanpa error konsol; seluruh misi tetap bisa dimainkan. (Uji: tambahkan ?mode2d pada URL.)
+- Narasi tab Kredit dibuat ulang dengan suara WANITA bahasa Indonesia (id-ID-GadisNeural); teksnya kini menyebut "suara wanita bahasa Indonesia" (sebelumnya "Ardi").
+- Lihat CHANGELOG.txt untuk rincian lengkap.

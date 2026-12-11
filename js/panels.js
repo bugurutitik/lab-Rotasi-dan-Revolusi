@@ -179,7 +179,7 @@ const Panels = (() => {
           <li><b>Model &amp; elemen 3D</b>: Bumi, Bulan, Matahari, planet, astronot, kapal induk, kubah laboratorium, dan seluruh properti adegan — dibangun dari primitif geometri Three.js.</li>
           <li><b>Tekstur</b>: peta Bumi siang, peta zona waktu WIB/WITA/WIT, permukaan Bulan, Matahari, dan planet — digambar secara prosedural.</li>
           <li><b>Audio</b>: musik latar dan seluruh efek suara (klik, sapuan, bintang, salah) — disintesis melalui Web Audio API.</li>
-          <li><b>Audio narasi pemandu</b>: seluruh narasi pemandu dihasilkan melalui <b>Microsoft Edge Text-to-Speech (edge-tts)</b> memakai suara neural pria bahasa Indonesia <i>id-ID-ArdiNeural</i>.</li>
+          <li><b>Audio narasi pemandu</b>: seluruh narasi pemandu dihasilkan melalui <b>Microsoft Edge Text-to-Speech (edge-tts)</b> memakai suara wanita bahasa Indonesia.</li>
           <li><b>Ikon</b>: digambar sebagai SVG khusus media ini.</li>
           <li><b>Font</b>: Rajdhani dan Noto Sans (Google Fonts, lisensi terbuka SIL Open Font License).</li>
         </ul>

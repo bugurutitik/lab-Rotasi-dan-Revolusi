@@ -1589,3 +1589,33 @@ body.in-station #stnView { top: 58px; }
 /* Revisi 20 (layout fix): pengantar misi diringkas — hanya Tujuan misi +
    tombol Mulai Eksperimen; tombol "Putar Narasi Misi" dihapus karena
    narasi pengantar kini diputar otomatis saat kartu misi dibuka. */
+
+/* ================== Revisi 28: NAVIGASI MODE 2D (tanpa WebGL) ==================
+   Hanya tampil bila perangkat/peramban tidak mendukung WebGL (lihat
+   webglOK() pada lab3d.js): tombol HTML pengganti gerbang 3D. */
+#nav2d {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 45; display: flex; flex-direction: column; gap: 10px;
+  align-items: center; pointer-events: auto;
+}
+body.mode2d #hintBar { display: none !important; }   /* petunjuk drag 3D tak relevan */
+body.in-station #nav2d { display: none; }
+.nav2d-note {
+  display: inline-flex; align-items: center; gap: 8px;
+  max-width: 940px; padding: 8px 16px; border-radius: 999px;
+  font-size: 13px; line-height: 1.4; text-align: center;
+  color: var(--tx); background: rgba(14, 30, 64, .88);
+  border: 1px solid var(--line2);
+}
+.nav2d-note svg { flex: none; }
+.nav2d-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.nav2d-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+  border-radius: 13px; font-family: var(--font-disp); font-weight: 600;
+  font-size: 14px; color: var(--tx); background: rgba(14, 30, 64, .88);
+  border: 1px solid var(--line2); box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  transition: filter .15s ease, transform .15s ease;
+}
+.nav2d-btn svg { flex: none; }
+.nav2d-btn:hover { filter: brightness(1.25); transform: translateY(-1px); }
+.nav2d-btn:active { transform: translateY(1px); }

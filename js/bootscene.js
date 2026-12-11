@@ -16,6 +16,21 @@ const BootScene = (() => {
     const canvas = document.getElementById('bootCanvas');
     if (!canvas || typeof THREE === 'undefined') return false;
 
+    /* Revisi 28: bila WebGL tidak tersedia, JANGAN membuat WebGLRenderer
+       (menghindari error konsol "Error creating WebGL context"). Latar
+       pembuka digambar sebagai bintang 2D — kartu & tombol tetap normal. */
+    if (typeof webglOK === 'function' && !webglOK()) {
+      try {
+        if (typeof Lab2D !== 'undefined') {
+          canvas.width = Math.max(2, canvas.clientWidth || 1280);
+          canvas.height = Math.max(2, canvas.clientHeight || 720);
+          Lab2D.paint(canvas);
+          Lab2D.notify();
+        }
+      } catch (e) { /* aman */ }
+      return true;   /* dianggap terbangun — start() aman (renderer tetap null) */
+    }
+
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     scene = new THREE.Scene();

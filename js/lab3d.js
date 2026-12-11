@@ -17,6 +17,111 @@ function uiScale() {
   catch (e) { return 1; }
 }
 
+/* ================== Revisi 28: DETEKSI WEBGL + MODE 2D ==================
+   Pada sebagian perangkat/peramban (akselerasi grafis dimatikan, driver
+   diblokir, atau kuota konteks WebGL habis), pembuatan THREE.WebGLRenderer
+   GAGAL dan mencetak "THREE.WebGLRenderer: Error creating WebGL context"
+   di konsol — lalu sebagian fitur mati total. Kini dukungan WebGL diperiksa
+   LEBIH DAHULU sebelum renderer dibuat:
+   - DIDUKUNG   : seluruh scene 3D dibangun persis seperti biasa (nol
+                  perubahan tampilan maupun alur).
+   - TIDAK      : renderer WebGL TIDAK pernah dibuat (tidak ada error konsol
+                  sama sekali); scene tetap dibangun dengan renderer stub
+                  sehingga seluruh logika permainan tetap jalan, kanvas
+                  digambar latar bintang 2D (canvas 2D selalu tersedia),
+                  dan app.js menampilkan tombol navigasi pengganti gerbang
+                  3D (lihat ensure2DNav). Panel misi, kegiatan, soal,
+                  jurnal, dan narasi berbasis HTML — semuanya tetap normal.
+   Tips uji: tambahkan ?mode2d pada alamat URL untuk mencoba Mode 2D. */
+let _webglOK = null;
+function webglOK() {
+  if (_webglOK !== null) return _webglOK;
+  try {
+    if (/[?&]mode2d\b/.test(location.search || '')) { _webglOK = false; return false; }
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl');
+    _webglOK = !!(window.WebGLRenderingContext && gl);
+    if (gl) { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+  } catch (e) { _webglOK = false; }
+  return _webglOK;
+}
+
+/* Latar bintang 2D untuk semua kanvas saat Mode 2D aktif. */
+const Lab2D = (() => {
+  let notified = false;
+  function paint(cv) {
+    try {
+      if (!cv) return;
+      const w = Math.max(2, cv.width || cv.clientWidth || 300);
+      const h = Math.max(2, cv.height || cv.clientHeight || 150);
+      const g = cv.getContext('2d');
+      if (!g) return;
+      const bg = g.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#0a1431');
+      bg.addColorStop(0.55, '#070d22');
+      bg.addColorStop(1, '#04070f');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      /* selubung nebula lembut */
+      const neb = (x, y, r, col) => {
+        const rg = g.createRadialGradient(x, y, r * 0.05, x, y, r);
+        rg.addColorStop(0, col + '26');
+        rg.addColorStop(0.45, col + '14');
+        rg.addColorStop(1, col + '00');
+        g.fillStyle = rg;
+        g.fillRect(x - r, y - r, r * 2, r * 2);
+      };
+      const mn = Math.min(w, h);
+      neb(w * 0.78, h * 0.22, mn * 0.75, '#7f6bff');
+      neb(w * 0.18, h * 0.85, mn * 0.65, '#4fd7ff');
+      neb(w * 0.85, h * 0.80, mn * 0.50, '#ff9ecf');
+      /* bintang deterministik (tampilan sama setiap perangkat) */
+      let seed = 20241211;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      const N = Math.max(60, Math.round((w * h) / 4200));
+      for (let i = 0; i < N; i++) {
+        const x = rnd() * w, y = rnd() * h;
+        const r = rnd() < 0.10 ? 1.4 + rnd() * 1.3 : 0.4 + rnd() * 0.9;
+        const p = rnd();
+        g.globalAlpha = 0.30 + rnd() * 0.62;
+        g.fillStyle = p < 0.16 ? '#ffd76a' : (p < 0.34 ? '#aef3ff' : '#eaf3ff');
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+    } catch (e) { /* aman */ }
+  }
+  function notify() {
+    if (notified) return;
+    notified = true;
+    try {
+      console.info('[OTABUMI 3D] WebGL tidak tersedia pada perangkat/peramban ini — Mode 2D aktif. Seluruh fitur permainan tetap dapat digunakan.');
+    } catch (e) { /* aman */ }
+  }
+  return { paint, notify, active: () => !webglOK() };
+})();
+
+/* Renderer stub — menggantikan THREE.WebGLRenderer saat Mode 2D aktif.
+   Menyediakan seluruh method yang dipakai aplikasi (lihat SceneMgr &
+   jendela teleskop Stasiun 3) sehingga tidak ada yang melempar error. */
+function makeStubRenderer(canvas) {
+  const stub = {
+    domElement: canvas, _dpr: 1,
+    setPixelRatio(v) { stub._dpr = v || 1; },
+    setClearColor() {},
+    setSize(w, h) {
+      try {
+        canvas.width = Math.max(2, Math.round(w * stub._dpr));
+        canvas.height = Math.max(2, Math.round(h * stub._dpr));
+      } catch (e) { /* aman */ }
+      Lab2D.paint(canvas);
+    },
+    render() {}, clear() {},
+    setScissorTest() {}, setScissor() {}, setViewport() {},
+    dispose() {}
+  };
+  return stub;
+}
+
 /* ---------------- Manajer scene ---------------- */
 const SceneMgr = (() => {
   const scenes = {};      /* id -> objek scene */
@@ -26,7 +131,16 @@ const SceneMgr = (() => {
     if (scenes[id]) return scenes[id];
     const canvas = document.getElementById(id + 'Canvas');
     if (!canvas || !window.THREE) return null;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    /* Revisi 28: periksa dukungan WebGL SEBELUM membuat renderer — bila
+       tidak tersedia, gunakan renderer stub + latar bintang 2D agar
+       aplikasi tetap berjalan tanpa error konsol. */
+    let renderer;
+    if (webglOK()) {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } else {
+      renderer = makeStubRenderer(canvas);
+      Lab2D.notify();
+    }
     renderer.setPixelRatio(1);
     renderer.setClearColor(0x000000, 0);
     const s = build(id, canvas, renderer);

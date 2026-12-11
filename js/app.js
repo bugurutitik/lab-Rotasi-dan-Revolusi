@@ -95,8 +95,12 @@ const App = (() => {
     root.querySelector('#tujuanOk').addEventListener('click', () => {
       AudioSys.play('sweep');
       Panels.closeModal();
-      Narasi.play('p10_hub');   /* Revisi 19: narasi ruang angkasa */
-      runTutorial();
+      /* Revisi 28: pilihan "Lanjutkan Misi Sebelumnya?" kini tampil
+         SETELAH tujuan pembelajaran (bagi pemain lama yang punya progres
+         tersimpan); pemain baru langsung melanjutkan ke ruang angkasa
+         seperti biasa (narasi p10_hub). */
+      if (hasSavedProgress()) { showResume(); Narasi.play('p02_resume'); }
+      else { Narasi.play('p10_hub'); runTutorial(); }
     });
   }
 
@@ -336,9 +340,14 @@ const App = (() => {
       /* hentikan latar 3D pembuka agar perangkat tidak terbebani */
       try { if (typeof BootScene !== 'undefined') BootScene.stop(); } catch (e) { }
       start();            /* masuk hub (latar belakang modal) */
-      /* Revisi 18: bila ada progres tersimpan, tawarkan lanjut atau mulai dari nol */
-      if (hasSavedProgress()) { showResume(); Narasi.play('p02_resume'); }
-      else { showTujuan(); Narasi.play('p01_tujuan'); }
+      /* Revisi 28: halaman awal SENYAP — narasi dan musik latar TIDAK
+         berbunyi di layar muat. Musik latar dan narasi p01_tujuan kini
+         berbunyi BERSAMAAN dengan tampilnya modal TUJUAN PEMBELAJARAN
+         — berlaku untuk SEMUA pemain. (Sebelumnya pemain lama langsung
+         diarahkan ke pilihan "Lanjutkan Misi" sehingga narasi p02 dan
+         musik terdengar di halaman awal tanpa tujuan pembelajaran.) */
+      showTujuan();
+      Narasi.play('p01_tujuan');
     });
     /* setelah "Mulai dari awal" halaman dimuat ulang — langsung masuk tanpa menekan tombol lagi */
     try {
@@ -402,6 +411,47 @@ const App = (() => {
     const prog = Store.getProgress();
     if (prog.s1.done && prog.s2.done && prog.s3.done) Hub.setShipUnlocked(true);
     Hub.enter();
+    /* Revisi 28: bila WebGL tidak tersedia (lihat webglOK di lab3d.js),
+       tampilkan tombol navigasi 2D pengganti gerbang 3D. */
+    ensure2DNav();
+  }
+
+  /* =================== Revisi 28: NAVIGASI MODE 2D ===================
+     Hanya aktif bila WebGL tidak tersedia pada perangkat (deteksi di
+     lab3d.js). Tombol HTML ini menggantikan gerbang/kapal 3D dan memakai
+     callback yang SAMA dengan klik gerbang pada scene 3D, sehingga seluruh
+     alur — peta misi stasiun, eksperimen, soal, jurnal, refleksi — tetap
+     berjalan normal. */
+  function ensure2DNav() {
+    if (typeof Lab2D === 'undefined' || !Lab2D.active()) return;
+    document.body.classList.add('mode2d');
+    if (document.getElementById('nav2d')) return;
+    const bar = document.createElement('div');
+    bar.id = 'nav2d';
+    bar.innerHTML = `
+      <div class="nav2d-note">${iconSVG('info', 16)}<span>Mode 2D aktif — perangkat ini tidak mendukung WebGL. Pilih tujuanmu lewat tombol di bawah ini.</span></div>
+      <div class="nav2d-btns">
+        <button class="nav2d-btn" data-go="s1">${iconSVG('rotate', 18)}<span>Stasiun 1 — Rotasi Bumi</span></button>
+        <button class="nav2d-btn" data-go="s2">${iconSVG('orbit', 18)}<span>Stasiun 2 — Revolusi Bumi</span></button>
+        <button class="nav2d-btn" data-go="s3">${iconSVG('moon', 18)}<span>Stasiun 3 — Gerakan Bulan</span></button>
+        <button class="nav2d-btn" data-go="ship">${iconSVG('rocket', 18)}<span>Kapal Induk Refleksi</span></button>
+      </div>`;
+    document.getElementById('stage').appendChild(bar);
+    bar.querySelectorAll('.nav2d-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        if (mode !== 'hub') return;
+        const go = b.dataset.go;
+        if (go === 'ship') {
+          const p = Store.getProgress();
+          if (p.s1.done && p.s2.done && p.s3.done) { if (Hub.cb.onArriveShip) Hub.cb.onArriveShip(); }
+          else if (Hub.cb.onShipLocked) Hub.cb.onShipLocked();
+        } else if (Hub.cb.onArriveStation) {
+          Hub.cb.onArriveStation(go);
+        }
+      });
+    });
+    Lab2D.notify();
+    toast('Mode 2D aktif — perangkat ini tidak mendukung WebGL. Gunakan tombol navigasi di bawah untuk memilih stasiun.', 'info');
   }
 
   /* =================== WIRING UI =================== */
