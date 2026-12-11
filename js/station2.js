@@ -31,11 +31,16 @@ const Stasiun2 = (() => {
   const hariKeBulan = d => Math.min(11, Math.max(0, Math.floor(d / 30.4375)));
   const thetaOf = hari => (hari - 3) / 365.25 * Math.PI * 2;
 
-  /* ---------- 3 lokasi pantau ---------- */
+  /* ---------- 3 lokasi pantau ----------
+     Revisi 27: warna label Indonesia di bola bumi diganti HIJAU (sebelumnya
+     biru muda) dan wilayah negara Indonesia, Jepang, dan Australia kini
+     DIWARNAI pada tekstur bola bumi (earth_negara.png) — Indonesia hijau,
+     Jepang merah, Australia oranye — agar pemain tahu letak negara tersebut
+     di bola bumi. Warna dipilih bukan biru/ungu dan tetap jelas kena sinar. */
   const LOKASI = [
     {
       id: 'idn', kota: 'Jakarta', negara: 'Indonesia', lat: -6.2, lon: 106.8,
-      tipe: 'khatulistiwa — 2 musim', warna: 0x37e6ff, teks: '#7fe6ff'
+      tipe: 'khatulistiwa — 2 musim', warna: 0x2fdf6b, teks: '#8af0c0'
     },
     {
       id: 'jpn', kota: 'Tokyo', negara: 'Jepang', lat: 35.7, lon: 139.7,
@@ -230,7 +235,9 @@ const Stasiun2 = (() => {
       /* grup Bumi (kemiringan poros 23,5° di sini) */
       earthTilt = new THREE.Group();
       scene.add(earthTilt);
-      earthMesh = makeEarth(42);
+      /* Revisi 27: bola bumi memakai peta negara — Indonesia, Jepang, dan
+         Australia terwarnai agar mudah dikenali pemain. */
+      earthMesh = makeEarth(42, { negara: true });
       earthTilt.add(earthMesh);
 
       /* poros + panah arah tetap */

@@ -279,14 +279,16 @@
 
 <!-- ================= SKRIP LOKAL (100% offline) ================= -->
 <script src="js/three.min.js"></script>
-<!-- Revisi 10: texture_data.js (fallback base64 1,7 MB) dimuat TANGAN
-     setelah interaksi pertama — bukan saat halaman dibuka — sehingga
-     muat awal aplikasi jauh lebih ringan. -->
 <script src="js/lab3d.js"></script>
-<!-- Revisi 12: fallback base64 dimuat SEGERA setelah lab3d (bukan telat
-     1,5 dtk) — di file:// pemuatan berkas diblokir CORS, dan kegagalan
-     harus bisa langsung diulang dari data URI, jika tidak bola polos. -->
-<script src="js/texture_data.js"></script>
+<!-- Revisi 26: texture_data.js (fallback base64 1,58 MB) TIDAK LAGI dimuat
+     saat halaman dibuka — aplikasi kini ~3x lebih ringan saat dibuka.
+     Berkas ini otomatis dimuat HANYA bila berkas tekstur PNG gagal
+     (mis. dibuka via file:// yang diblokir CORS, atau ekstraksi ZIP tidak
+     lengkap) melalui mekanisme texLoadFallbackScript() di lab3d.js:
+     tekstur yang gagal dicatat PENDING dan langsung diperbaiki begitu
+     data base64 tersedia (hook di ujung texture_data.js). Tampilan akhir
+     100% sama — bola selalu bertekstur seperti sebelumnya. Saat dibuka
+     lewat server (http://) berkas ini tidak pernah dimuat sama sekali. -->
 <script src="js/bootscene.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/store.js"></script>

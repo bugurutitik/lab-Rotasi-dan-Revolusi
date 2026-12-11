@@ -597,7 +597,7 @@ const InvList = (() => {
           if (st.ans.every(Boolean)) allDoneFired = true;
           refreshLocks();          /* Revisi 13: buka kunci misi berikutnya */
           /* Revisi 20: jangan langsung menampilkan popup MISI SELESAI —
-             putar dulu narasi "Jawabanmu betul!", popup baru muncul
+             putar dulu narasi "Hebat! Jawabanmu betul!", popup baru muncul
              setelah narasinya selesai. */
           let completeShown = false;
           const showComplete = () => {
@@ -612,6 +612,14 @@ const InvList = (() => {
         btn.classList.add('shake');
         setTimeout(() => btn.classList.remove('shake'), 500);
         AudioSys.play('wrong');
+        /* Revisi 26 & 27: narasi "Maaf, jawabanmu belum tepat. Silakan
+           coba lagi!" (p33_salah) berbunyi setiap kali pilihan SALAH diklik
+           pada soal misi — pasangan dari narasi "betul" (p32_benar).
+           (Revisi 27: kata "Ups" diganti "Maaf".)
+           Narasi.play menghentikan narasi lain; bila pemain langsung
+           mengklik jawaban benar, narasi salah terpotong dan digantikan
+           alur "Hebat! Jawabanmu betul!" seperti biasa. */
+        Narasi.play('p33_salah');
       }
     });
 

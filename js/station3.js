@@ -572,8 +572,10 @@ const Stasiun3 = (() => {
     InvList.setOut('moonrev', kRev.toFixed(2).replace('.', ',') + 'x · 1 putaran ≈ ' + Math.round(21 / kRev) + ' dtk');
   }
   function syncFlagBtn() {
+    /* Revisi 27: label tombol disamakan dengan nama narasinya —
+       "Tekan tombol bendera penanda." (bukan "Tampilkan Bendera"). */
     const b = document.querySelector('#inv_s3 .step-action[data-action="flag-toggle"]');
-    if (b) b.querySelector('span').textContent = flagGrp && flagGrp.visible ? 'Sembunyikan Bendera' : 'Tampilkan Bendera';
+    if (b) b.querySelector('span').textContent = flagGrp && flagGrp.visible ? 'Sembunyikan Bendera Penanda' : 'Bendera Penanda';
   }
 
   /* mode amati rotasi Bulan: kamera terbang ke Bulan, bendera tampil, revolusi dijeda */
@@ -603,9 +605,11 @@ const Stasiun3 = (() => {
      misi (solar-mode), bukan lagi di pengendali. */
   function setSolar(on) {
     solarMode = on;
+    /* Revisi 27: label tombol disamakan dengan nama narasinya —
+       "Tekan tombol orbit Matahari." — pada kedua kondisi. */
     const b = document.querySelector('#inv_s3 .step-action[data-action="solar-mode"]');
     if (b) b.innerHTML = iconSVG(on ? 'target' : 'orbit', 14) +
-      '<span>' + (on ? 'Kembali ke Kubah' : 'Orbit Matahari') + '</span>';
+      '<span>' + (on ? 'Sembunyikan Orbit Matahari' : 'Orbit Matahari') + '</span>';
     /* Revisi 14 (Q3): chip info HUD dihapus — penjelasan kini pada teks
        langkah misi dan toast. */
     if (on && typeof App !== 'undefined' && App.toast) {
@@ -665,9 +669,10 @@ const Stasiun3 = (() => {
       }
       if (action === 'moon-rotation') setMoonRotation(!moonRotCam);
       if (action === 'solar-mode') {
+        /* Revisi 27: label tombol kini disinkronkan sendiri oleh setSolar()
+           (sebelumnya ditimpa "Sembunyikan/Tampilkan Orbit" di sini,
+           tidak sama dengan nama narasinya). */
         setSolar(!solarMode);
-        const b = document.querySelector('#inv_s3 .step-action[data-action="solar-mode"]');
-        if (b) b.querySelector('span').textContent = solarMode ? 'Sembunyikan Orbit' : 'Tampilkan Orbit';
       }
       if (action === 'tidal-lock') { setRot(kRev); }
       if (action === 'telescope') {
@@ -676,7 +681,9 @@ const Stasiun3 = (() => {
         v.classList.toggle('tele-on', on);
         telescopeSeen = telescopeSeen || on;
         const b = document.querySelector('#inv_s3 .step-action[data-action="telescope"]');
-        if (b) b.querySelector('span').textContent = on ? 'Tutup Teleskop' : 'Buka Teleskop';
+        /* Revisi 27: label tombol disamakan dengan nama narasinya —
+           "Tekan tombol teleskop." */
+        if (b) b.querySelector('span').textContent = on ? 'Tutup Teleskop' : 'Teleskop';
       }
       if (action === 'flag-toggle') {
         if (flagGrp) flagGrp.visible = !flagGrp.visible;
@@ -692,7 +699,9 @@ const Stasiun3 = (() => {
         const on = !!c && c.hidden;
         if (c) c.hidden = !on;
         calendarSeen = calendarSeen || on;
-        if (b) b.querySelector('span').textContent = on ? 'Sembunyikan Kalender' : 'Buka Kalender';
+        /* Revisi 27: label tombol disamakan dengan nama narasinya —
+           "Tekan tombol kalender fase." */
+        if (b) b.querySelector('span').textContent = on ? 'Sembunyikan Kalender Fase' : 'Kalender Fase';
       }
       if (Inv) Inv.update(flags());
     }
@@ -722,7 +731,7 @@ const Stasiun3 = (() => {
     const kalCard = document.getElementById('s3KalCard');
     if (kalCard) kalCard.hidden = true;
     const kalBtn = document.querySelector('#inv_s3 .step-action[data-action="phase-calendar"]');
-    if (kalBtn) kalBtn.querySelector('span').textContent = 'Buka Kalender';
+    if (kalBtn) kalBtn.querySelector('span').textContent = 'Kalender Fase';
     /* buka otomatis kartu penyelidikan pertama yang belum selesai
        (sekaligus menerapkan konteks info + kontrolnya) */
     if (Inv) {

@@ -246,3 +246,17 @@ Teks lengkap tiap narasi tersimpan di folder `teks_narasi/` dengan nama berkas y
 1. **Narasi zoom** — "tombol plus dan minus" pada narasi ruang angkasa dan Panduan Singkat diganti "tombol tambah dan tombol kurang" (2 MP3 dibuat ulang).
 2. **Narasi setiap tab Informasi** — tab Referensi (`p52_referensi`), Kredit (`p53_kredit`), dan Pengembang (`p54_pengembang`) kini bersuara otomatis saat dibuka, menyertai Tentang Media dan Panduan Singkat.
 3. **Pilihan jawaban menyusul narasi** — setelah eksperimen selesai, pertanyaan tampil lebih dulu; teks pilihan A/B/C muncul berbarengan dengan dimulainya narasi ajakan menjawab soal (sebelumnya langsung tampil).
+
+## Revisi 26 — narasi jawaban salah, narasi Pengembang diringkas, aplikasi lebih ringan
+
+1. **Narasi saat jawaban salah** — setiap kali pemain memilih jawaban salah pada soal misi, berbunyi narasi baru *"Ups, jawabanmu belum tepat. Silakan coba lagi!"* (`p33_salah`) — pasangan narasi "Jawabanmu betul!". Berbunyi di seluruh soal 3 stasiun; bila pemain langsung menemukan jawaban benar, narasi salah otomatis terpotong dan berganti alur "Jawabanmu betul!" seperti biasa.
+2. **Narasi tab Pengembang diringkas** — kalimat *"Kamu bisa mengikuti kegiatan pembelajaran serunya di YouTube, TikTok, dan Instagram Bu Guru Titik."* dihapus dari narasi (`p54_pengembang` dibuat ulang, 21,9 → 15,1 detik); tampilan tab Pengembang tidak berubah.
+3. **Lebih ringan saat dibuka, tampilan 100% tetap** — berkas fallback tekstur `texture_data.js` (1,58 MB) tidak lagi dimuat saat halaman dibuka; total skrip awal turun dari ±2,35 MB menjadi ±0,77 MB (±3x lebih ringan). Bila aplikasi dibuka via `file://` (PNG gagal karena CORS), berkas fallback dimuat otomatis dan bola tetap bertekstur penuh — hasil akhir di layar sama persis. Lewat `server.js`, aset teks kini dikirim ter-GZIP dan media boleh di-cache 1 hari.
+
+## Revisi 27 — narasi "Maaf" & "Hebat! Jawabanmu betul!", warna peta zona baru, negara terwarnai di bola bumi, label tombol disamakan dengan narasi
+
+1. **Narasi jawaban salah** — "Ups" diganti "Maaf": *"Maaf, jawabanmu belum tepat. Silakan coba lagi!"* (`p33_salah` dibuat ulang). Alur pemutaran tetap sama seperti Revisi 26.
+2. **Narasi jawaban benar** — urutannya dibalik menjadi *"Hebat! Jawabanmu betul!"* (`p32_benar` dibuat ulang; sebelumnya "Jawabanmu betul! Hebat sekali!").
+3. **Peta zona waktu (Stasiun 1)** — WIB kini **HIJAU** dan WIT kini **MERAH** (WITA tetap kuning); warna biru/ungu lama sulit terbaca saat permukaan Bumi terkena simulasi sinar Matahari. Perubahan berlaku konsisten pada tekstur peta, pin + label kota, legenda peta, kartu jam perbandingan, dan peta Saku Konsep.
+4. **Bola bumi Stasiun Revolusi (Stasiun 2)** — wilayah negara kini terwarnai pada bola bumi (tekstur baru `earth_negara.png`): **Indonesia hijau**, **Jepang merah**, **Australia oranye** — bukan biru/ungu dan tetap jelas saat kena sinar Matahari, sehingga pemain tahu letak negara yang diamatinya. Label "Indonesia" ikut hijau; tetangga (Malaysia, Korea, Papua Nugini, Selandia Baru) tidak ikut terwarnai.
+5. **Label tombol = nama narasi** — seluruh tombol kegiatan di semua misi dan stasiun diperiksa terhadap narasinya; 7 tombol yang namanya berbeda disamakan, mis. narasi "Tekan tombol bendera penanda." kini tombolnya juga "Bendera Penanda" (bukan "Tampilkan Bendera"), "Peta Zona Waktu" (bukan "Buka Peta"), "Garis Sumbu", "Perbandingan Jam", "Teleskop", "Kalender Fase", dan "Orbit Matahari". Setelah ditekan, tombol penyembunyi diberi awalan "Sembunyikan ...".

@@ -78,3 +78,17 @@ REVISI 25
 - Tab Referensi, Kredit, dan Pengembang pada menu Informasi kini punya narasi pemandu sendiri (p52_referensi, p53_kredit, p54_pengembang) yang berbunyi otomatis saat tab dibuka.
 - Setelah eksperimen terakhir selesai, pilihan jawaban soal TIDAK langsung muncul; pertanyaan tampil dulu, dan teks pilihan A/B/C muncul berbarengan dengan dimulainya narasi ajakan menjawab.
 - Lihat CHANGELOG.txt untuk rincian lengkap.
+
+REVISI 26
+- Jawaban SALAH pada soal misi kini bersuara: "Ups, jawabanmu belum tepat. Silakan coba lagi!" (narasi baru p33_salah), pasangan narasi "Jawabanmu betul!".
+- Kalimat "Kamu bisa mengikuti kegiatan pembelajaran serunya di YouTube, TikTok, dan Instagram Bu Guru Titik." dihapus dari narasi tab Pengembang (MP3 dibuat ulang; tampilan tab tetap sama).
+- Aplikasi dibuat LEBIH RINGAN saat dibuka tanpa mengubah tampilan sedikit pun: berkas fallback tekstur 1,58 MB (texture_data.js) tidak lagi dimuat saat halaman dibuka (total skrip awal ~3x lebih ringan); bila perlu (dibuka via file://), berkas itu dimuat otomatis dan bola tetap bertekstur penuh. server.js kini mengirim aset teks ter-GZIP + cache media 1 hari.
+- Lihat CHANGELOG.txt untuk rincian lengkap.
+
+REVISI 27
+- Narasi jawaban salah: "Ups, ..." diganti "Maaf, jawabanmu belum tepat. Silakan coba lagi!" (p33_salah dibuat ulang).
+- Narasi jawaban benar menjadi "Hebat! Jawabanmu betul!" (p32_benar dibuat ulang).
+- Peta zona waktu Stasiun 1: WIB kini HIJAU dan WIT kini MERAH (sebelumnya biru dan ungu) agar tetap terlihat saat terkena simulasi pancaran Matahari; berlaku pada peta, pin kota, legenda, kartu jam, dan Saku Konsep.
+- Stasiun Revolusi Bumi: wilayah Indonesia (hijau), Jepang (merah), dan Australia (oranye) kini TERWARNAI pada bola bumi (tekstur baru earth_negara.png) agar pemain tahu letak ketiga negara itu.
+- Label 7 tombol kegiatan disamakan dengan nama yang disebut narasinya (Garis Sumbu, Peta Zona Waktu, Perbandingan Jam, Bendera Penanda, Teleskop, Kalender Fase, Orbit Matahari).
+- Lihat CHANGELOG.txt untuk rincian lengkap.

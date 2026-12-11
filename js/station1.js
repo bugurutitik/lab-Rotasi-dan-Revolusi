@@ -17,11 +17,14 @@
 const Stasiun1 = (() => {
 
   const EARTH_R = 100;
-  /* 3 kota zona waktu Indonesia: lon menentukan selisih jam Matahari */
+  /* 3 kota zona waktu Indonesia: lon menentukan selisih jam Matahari.
+     Revisi 27: warna zona WIB (biru) diganti HIJAU dan WIT (ungu) diganti
+     MERAH — di peta zona, pin, dan label kota — agar tetap jelas terlihat
+     saat permukaan Bumi terkena simulasi pancaran Matahari. WITA tetap kuning. */
   const KOTA = [
-    { id: 'jkt', nama: 'Jakarta', lat: -6.2, lon: 106.8, zona: 'WIB', gmt: 'GMT+7', zonaJam: 0, warna: 0x37e6ff, teks: '#7fe6ff', rad: 1.16 },
+    { id: 'jkt', nama: 'Jakarta', lat: -6.2, lon: 106.8, zona: 'WIB', gmt: 'GMT+7', zonaJam: 0, warna: 0x2ed96a, teks: '#8df5bc', rad: 1.16 },
     { id: 'mks', nama: 'Makassar', lat: -5.1, lon: 119.4, zona: 'WITA', gmt: 'GMT+8', zonaJam: 1, warna: 0xffb02e, teks: '#ffd27a', rad: 1.38 },
-    { id: 'jyp', nama: 'Jayapura', lat: -2.5, lon: 140.7, zona: 'WIT', gmt: 'GMT+9', zonaJam: 2, warna: 0xb79bff, teks: '#d9c6ff', rad: 1.24 }
+    { id: 'jyp', nama: 'Jayapura', lat: -2.5, lon: 140.7, zona: 'WIT', gmt: 'GMT+9', zonaJam: 2, warna: 0xff5f6e, teks: '#ffc2cc', rad: 1.24 }
   ];
 
   /* ---------- state ---------- */
@@ -459,14 +462,18 @@ const Stasiun1 = (() => {
     });
   }
   function syncAxisBtn() {
+    /* Revisi 27: label tombol disamakan dengan nama narasinya —
+       "Tekan tombol garis sumbu." */
     const b = document.querySelector('#inv_s1 .step-action[data-action="axis"]');
-    if (b) b.innerHTML = iconSVG('target', 14) + '<span>' + (axisVisible ? 'Sembunyikan Sumbu' : 'Tampilkan Sumbu') + '</span>';
+    if (b) b.innerHTML = iconSVG('target', 14) + '<span>' + (axisVisible ? 'Sembunyikan Garis Sumbu' : 'Garis Sumbu') + '</span>';
   }
 
-  /* Revisi 12: label tombol peta pada LANGKAH misi (tombol panel dobel dihapus) */
+  /* Revisi 12: label tombol peta pada LANGKAH misi (tombol panel dobel dihapus).
+     Revisi 27: label disamakan dengan nama narasinya — "Tekan tombol peta zona
+     waktu." (bukan "Buka Peta"). */
   function updateTexBtnLabel() {
     const b = document.querySelector('#inv_s1 .step-action[data-action="zone-map"]');
-    if (b) b.innerHTML = iconSVG('globe', 14) + '<span>' + (texZones ? 'Sembunyikan Peta' : 'Buka Peta') + '</span>';
+    if (b) b.innerHTML = iconSVG('globe', 14) + '<span>' + (texZones ? 'Sembunyikan Peta Zona Waktu' : 'Peta Zona Waktu') + '</span>';
   }
 
   /* ganti tekstur peta (manual = ditekan siswa → dicatat) */
@@ -638,7 +645,9 @@ const Stasiun1 = (() => {
           stopped = true; simT = 10; syncStopBtn();    /* beku: WIB 10.00 · WITA 11.00 · WIT 12.00 */
           camIndo(260);
         } else if (!texZones) camHome();
-        setBtnText('compare-clocks', on ? 'Sembunyikan Jam' : 'Tampilkan Jam');
+        /* Revisi 27: label tombol disamakan dengan nama narasinya —
+           "Tekan tombol perbandingan jam". */
+        setBtnText('compare-clocks', on ? 'Sembunyikan Perbandingan Jam' : 'Perbandingan Jam');
       }
       if (action === 'time-run') {
         stopped = !stopped; syncStopBtn();

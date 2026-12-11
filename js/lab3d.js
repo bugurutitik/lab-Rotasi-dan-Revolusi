@@ -379,7 +379,10 @@ function applyTexSafe(mat, name, fallbackHex) {
 
 function makeEarth(radius, opts = {}) {
   const mat = new THREE.MeshPhongMaterial({ shininess: 6, specular: new THREE.Color(0x1a3a5f) });
-  applyTexSafe(mat, opts.zones ? 'earth_zones.png' : 'earth_day.png', 0x2f7fd0);
+  /* Revisi 27: opts.negara memakai peta negara (earth_negara.png) — bola bumi
+     Stasiun Revolusi dengan wilayah Indonesia/Jepang/Australia terwarnai. */
+  const tex = opts.negara ? 'earth_negara.png' : (opts.zones ? 'earth_zones.png' : 'earth_day.png');
+  applyTexSafe(mat, tex, 0x2f7fd0);
   return new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
 }
 

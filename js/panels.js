@@ -60,9 +60,9 @@ const Panels = (() => {
       svg: `<svg viewBox="0 0 120 84">
         <circle cx="34" cy="42" r="20" fill="#2f7fd0"/>
         <path d="M34 22a20 20 0 0 1 0 40" fill="#1c4d8f"/>
-        <text x="76" y="22" fill="#7fe6ff" font-size="9">WIB  = GMT+7</text>
+        <text x="76" y="22" fill="#8df5bc" font-size="9">WIB  = GMT+7</text>
         <text x="76" y="42" fill="#ffd27a" font-size="9">WITA = GMT+8</text>
-        <text x="76" y="62" fill="#d9c6ff" font-size="9">WIT  = GMT+9</text>
+        <text x="76" y="62" fill="#ffc2cc" font-size="9">WIT  = GMT+9</text>
       </svg>`,
       isi: `<p>Satu putaran penuh Bumi = <b>360°</b> dalam <b>24 jam</b>, artinya Bumi berputar <b>15° setiap jam</b>. Maka Bumi dibagi menjadi <b>24 zona waktu</b>; setiap 15° garis bujur = 1 jam. Patokan internasionalnya adalah kota <b>Greenwich</b> di Inggris (bujur 0°).</p>
       <p><b>Akibat rotasi Bumi</b>, terjadi perbedaan waktu di berbagai wilayah: daerah di timur lebih dulu melihat Matahari sehingga waktunya lebih cepat.</p>
